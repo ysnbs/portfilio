@@ -21,6 +21,8 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+import anthropic
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -96,19 +98,25 @@ async def main() -> int:
     if do_judge:
         answerer = ClaudeAnswerer(s.anthropic_api_key, s.claude_model, s.claude_effort, s.max_answer_tokens)
         scores, latencies = [], []
-        for r in rows:
-            t0 = time.perf_counter()
-            answer = await answerer.complete(r["q"], r["hits"]) if r["hits"] else "I don't have that information."
-            latencies.append((time.perf_counter() - t0) * 1000)
-            score = await judge(answerer.client, build_context(r["hits"]), answer)
-            scores.append(score)
-            ok = score >= PASS_SCORE
-            r["answer"], r["faithfulness_score"], r["faithful"] = answer, score, ok
-            print(f"{'FAITHFUL' if ok else 'UNFAITHFUL'} {score}/5 {r['q']}")
-        # Share of answers scoring >= PASS_SCORE (0-1, shown as % on the portfolio) + mean 1-5 score.
-        metrics["faithfulness"] = sum(x >= PASS_SCORE for x in scores) / len(scores)
-        metrics["faithfulness_score_mean"] = statistics.fmean(scores)
-        metrics["p95_latency_ms"] = sorted(latencies)[int(0.95 * (len(latencies) - 1))]
+        try:
+            for r in rows:
+                t0 = time.perf_counter()
+                answer = await answerer.complete(r["q"], r["hits"]) if r["hits"] else "I don't have that information."
+                latencies.append((time.perf_counter() - t0) * 1000)
+                score = await judge(answerer.client, build_context(r["hits"]), answer)
+                scores.append(score)
+                ok = score >= PASS_SCORE
+                r["answer"], r["faithfulness_score"], r["faithful"] = answer, score, ok
+                print(f"{'FAITHFUL' if ok else 'UNFAITHFUL'} {score}/5 {r['q']}")
+        except anthropic.APIError as e:
+            # e.g. no credits / rate limit: keep the retrieval gate and metrics, just skip faithfulness.
+            print(f"WARN faithfulness judge skipped ({type(e).__name__}): {getattr(e, 'message', e)}")
+            do_judge = False
+        else:
+            # Share of answers scoring >= PASS_SCORE (0-1, shown as % on the portfolio) + mean 1-5 score.
+            metrics["faithfulness"] = sum(x >= PASS_SCORE for x in scores) / len(scores)
+            metrics["faithfulness_score_mean"] = statistics.fmean(scores)
+            metrics["p95_latency_ms"] = sorted(latencies)[int(0.95 * (len(latencies) - 1))]
 
     print(json.dumps(metrics, indent=2))
 
