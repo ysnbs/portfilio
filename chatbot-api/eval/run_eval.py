@@ -21,16 +21,20 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-import anthropic
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from app.config import get_settings  # noqa: E402
-from app.llm import ClaudeAnswerer, build_context  # noqa: E402
+from app.llm import (  # noqa: E402
+    API_ERRORS,
+    active_model,
+    build_context,
+    has_llm_key,
+    make_answerer,
+    resolve_provider,
+)
 from app.rag import FastEmbedder, VectorIndex, load_chunks  # noqa: E402
 
-JUDGE_MODEL = os.getenv("JUDGE_MODEL", "claude-haiku-5-5")
 JUDGE_PROMPT = """You grade a RAG assistant. Given the CONTEXT and the ANSWER, decide whether every \
 factual claim in the ANSWER is supported by the CONTEXT. Saying the information is unavailable counts \
 as supported. Reply with a score from 1 to 5, where 1 is completely unfaithful and 5 is completely \
@@ -38,16 +42,16 @@ faithful. Reply with the score only, as a single number: 1, 2, 3, 4, or 5."""
 PASS_SCORE = 4  # an answer scoring >= PASS_SCORE counts as faithful
 
 
-async def judge(client, context: str, answer: str) -> int:
+def judge_model(settings) -> str:
+    """JUDGE_MODEL if set; else Claude Haiku (Anthropic) or the same Groq model as the answers."""
+    default = "claude-haiku-5-5" if resolve_provider(settings) == "anthropic" else settings.groq_model
+    return os.getenv("JUDGE_MODEL", default)
+
+
+async def judge(answerer, model: str, context: str, answer: str) -> int:
     """Return the judge's 1-5 faithfulness score (1 if the reply has no valid score)."""
-    resp = await client.messages.create(
-        model=JUDGE_MODEL,
-        max_tokens=256,
-        output_config={"effort": "low"},
-        system=JUDGE_PROMPT,
-        messages=[{"role": "user", "content": f"CONTEXT:\n{context}\n\nANSWER:\n{answer}"}],
-    )
-    text = "".join(b.text for b in resp.content if b.type == "text")
+    user = f"CONTEXT:\n{context}\n\nANSWER:\n{answer}"
+    text = await answerer.ask(JUDGE_PROMPT, user, model=model, max_tokens=512)
     m = re.search(r"\b[1-5]\b", text)
     if not m:
         print(f"WARN judge reply has no 1-5 score: {text!r}")
@@ -94,21 +98,22 @@ async def main() -> int:
         "n_questions": len(qs),
     }
 
-    do_judge = args.judge and (os.getenv("ANTHROPIC_API_KEY") or s.anthropic_api_key)
+    do_judge = args.judge and has_llm_key(s)
+    jmodel = judge_model(s)
     if do_judge:
-        answerer = ClaudeAnswerer(s.anthropic_api_key, s.claude_model, s.claude_effort, s.max_answer_tokens)
+        answerer = make_answerer(s)
         scores, latencies = [], []
         try:
             for r in rows:
                 t0 = time.perf_counter()
                 answer = await answerer.complete(r["q"], r["hits"]) if r["hits"] else "I don't have that information."
                 latencies.append((time.perf_counter() - t0) * 1000)
-                score = await judge(answerer.client, build_context(r["hits"]), answer)
+                score = await judge(answerer, jmodel, build_context(r["hits"]), answer)
                 scores.append(score)
                 ok = score >= PASS_SCORE
                 r["answer"], r["faithfulness_score"], r["faithful"] = answer, score, ok
                 print(f"{'FAITHFUL' if ok else 'UNFAITHFUL'} {score}/5 {r['q']}")
-        except anthropic.APIError as e:
+        except API_ERRORS as e:
             # e.g. no credits / rate limit: keep the retrieval gate and metrics, just skip faithfulness.
             print(f"WARN faithfulness judge skipped ({type(e).__name__}): {getattr(e, 'message', e)}")
             do_judge = False
@@ -127,8 +132,8 @@ async def main() -> int:
         mlflow.set_experiment("portfolio-rag")
         with mlflow.start_run(run_name=f"eval-{git_commit()[:7]}"):
             mlflow.log_params({
-                "embedding_model": s.embedding_model, "llm": s.claude_model, "effort": s.claude_effort,
-                "top_k": s.top_k, "min_score": s.min_score, "judge_model": JUDGE_MODEL if do_judge else "none",
+                "embedding_model": s.embedding_model, "llm": active_model(s), "provider": resolve_provider(s),
+                "top_k": s.top_k, "min_score": s.min_score, "judge_model": jmodel if do_judge else "none",
                 "n_chunks": len(index.chunks),
             })
             mlflow.log_metrics({k: float(v) for k, v in metrics.items()})

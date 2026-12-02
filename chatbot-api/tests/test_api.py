@@ -136,3 +136,52 @@ def test_persistent_index_reused_and_rebuilt_on_change(tmp_path):
     idx = VectorIndex(changed, third, persist_dir=tmp_path, collection="test-persist")
     assert idx.rebuilt and third.texts_embedded == 3
     assert idx.search("mlflow experiments", k=1)[0].chunk.id == "c"
+
+
+def _settings(**kw):
+    return Settings(_env_file=None, groq_api_key=None, anthropic_api_key=None, llm_provider=None, **kw)
+
+
+def test_provider_resolution():
+    from app.llm import ClaudeAnswerer, GroqAnswerer, has_llm_key, make_answerer, resolve_provider
+
+    assert resolve_provider(_settings()) == "anthropic"
+    assert not has_llm_key(_settings())
+    groq = Settings(_env_file=None, groq_api_key="gsk_test", anthropic_api_key="sk-test", llm_provider=None)
+    assert resolve_provider(groq) == "groq" and has_llm_key(groq)
+    assert isinstance(make_answerer(groq), GroqAnswerer)
+    forced = Settings(_env_file=None, groq_api_key="gsk_test", anthropic_api_key="sk-test", llm_provider="anthropic")
+    assert isinstance(make_answerer(forced), ClaudeAnswerer)
+
+
+def test_groq_answerer_streams_text():
+    import asyncio
+    from types import SimpleNamespace as NS
+
+    from app.llm import GroqAnswerer
+
+    def chunk(text, finish=None):
+        return NS(choices=[NS(delta=NS(content=text), finish_reason=finish)])
+
+    class FakeCompletions:
+        def __init__(self):
+            self.kwargs = None
+
+        async def create(self, **kwargs):
+            self.kwargs = kwargs
+
+            async def gen():
+                for c in [chunk("Yassine "), chunk(None), chunk("knows Azure.", "stop")]:
+                    yield c
+
+            return gen()
+
+    answerer = GroqAnswerer("gsk_test", "openai/gpt-oss-120b", "low", 256)
+    fake = FakeCompletions()
+    answerer.client = NS(chat=NS(completions=fake))
+    hits = [VectorIndex([Chunk("a", "A", "azure")], HashEmbedder(), collection="test-groq").search("azure")[0]]
+
+    text = asyncio.run(answerer.complete("Azure?", hits))
+    assert text == "Yassine knows Azure."
+    assert fake.kwargs["stream"] is True and fake.kwargs["reasoning_effort"] == "low"
+    assert fake.kwargs["messages"][0]["role"] == "system"

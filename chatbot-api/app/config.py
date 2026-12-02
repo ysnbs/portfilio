@@ -1,6 +1,7 @@
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,6 +17,12 @@ class Settings(BaseSettings):
     claude_model: str = "claude-opus-5-5"
     claude_effort: str = "low"  # chat Q&A does well at low effort
     max_answer_tokens: int = 1024
+
+    # LLM provider: "groq" (free tier) or "anthropic". Unset -> groq if GROQ_API_KEY is set, else anthropic.
+    llm_provider: Literal["groq", "anthropic"] | None = None
+    groq_api_key: str | None = None
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_effort: Literal["low", "medium", "high"] = "low"
 
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     # On Vercel (VERCEL=1) only /tmp is writable, so the model cache and Chroma index live there.

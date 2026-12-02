@@ -1,12 +1,23 @@
-"""Claude answer generation, grounded strictly on retrieved context."""
+"""Answer generation (Claude or Groq), grounded strictly on retrieved context."""
 
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from typing import TYPE_CHECKING
 
 import anthropic
+import openai
 
 from .rag import Hit
+
+if TYPE_CHECKING:
+    from .config import Settings
+
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+
+# Provider errors, so callers can handle both SDKs the same way.
+RATE_LIMIT_ERRORS = (anthropic.RateLimitError, openai.RateLimitError)
+API_ERRORS = (anthropic.APIError, openai.APIError)
 
 SYSTEM_PROMPT = """You are the portfolio assistant for Mohamed Yassine Ben Slama, an AI engineer \
 working in Generative AI, RAG, MLOps and Microsoft Azure. Visitors are recruiters, clients and engineers.
@@ -64,3 +75,90 @@ class ClaudeAnswerer:
     async def complete(self, question: str, hits: list[Hit]) -> str:
         chunks = [t async for t in self.stream(question, hits, [])]
         return "".join(chunks)
+
+    async def ask(self, system: str, user: str, model: str | None = None, max_tokens: int = 256) -> str:
+        """One-shot, non-streamed call (used by the eval judge)."""
+        resp = await self.client.messages.create(
+            model=model or self.model,
+            max_tokens=max_tokens,
+            output_config={"effort": "low"},
+            system=system,
+            messages=[{"role": "user", "content": user}],
+        )
+        return "".join(b.text for b in resp.content if b.type == "text")
+
+
+class GroqAnswerer:
+    """Free-tier alternative: Groq's OpenAI-compatible Chat Completions API."""
+
+    def __init__(self, api_key: str | None, model: str, effort: str, max_tokens: int) -> None:
+        self.client = openai.AsyncOpenAI(api_key=api_key, base_url=GROQ_BASE_URL)
+        self.model = model
+        self.effort = effort
+        self.max_tokens = max_tokens
+
+    def _extra(self, model: str) -> dict:
+        # gpt-oss models reason before answering; low effort keeps answers fast and short.
+        return {"reasoning_effort": self.effort} if model.startswith("openai/gpt-oss") else {}
+
+    async def stream(self, question: str, hits: list[Hit], history: list[dict]) -> AsyncIterator[str]:
+        prompt = f"{build_context(hits)}\n\nVisitor question: {question}"
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}, *history[-6:], {"role": "user", "content": prompt}]
+        stream = await self.client.chat.completions.create(
+            model=self.model,
+            messages=messages,
+            max_completion_tokens=self.max_tokens,
+            stream=True,
+            **self._extra(self.model),
+        )
+        finish = None
+        async for chunk in stream:
+            if not chunk.choices:
+                continue
+            choice = chunk.choices[0]
+            if choice.delta and choice.delta.content:
+                yield choice.delta.content
+            finish = choice.finish_reason or finish
+        if finish == "length":
+            yield " …"
+
+    async def complete(self, question: str, hits: list[Hit]) -> str:
+        chunks = [t async for t in self.stream(question, hits, [])]
+        return "".join(chunks)
+
+    async def ask(self, system: str, user: str, model: str | None = None, max_tokens: int = 256) -> str:
+        model = model or self.model
+        resp = await self.client.chat.completions.create(
+            model=model,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            max_completion_tokens=max_tokens,
+            **self._extra(model),
+        )
+        return resp.choices[0].message.content or ""
+
+
+def resolve_provider(settings: Settings) -> str:
+    """LLM_PROVIDER if set, else Groq when GROQ_API_KEY is present, else Anthropic."""
+    if settings.llm_provider:
+        return settings.llm_provider
+    return "groq" if settings.groq_api_key else "anthropic"
+
+
+def active_model(settings: Settings) -> str:
+    return settings.groq_model if resolve_provider(settings) == "groq" else settings.claude_model
+
+
+def has_llm_key(settings: Settings) -> bool:
+    if resolve_provider(settings) == "groq":
+        return bool(settings.groq_api_key)
+    return bool(settings.anthropic_api_key)
+
+
+def make_answerer(settings: Settings) -> ClaudeAnswerer | GroqAnswerer:
+    if resolve_provider(settings) == "groq":
+        return GroqAnswerer(
+            settings.groq_api_key, settings.groq_model, settings.groq_effort, settings.max_answer_tokens
+        )
+    return ClaudeAnswerer(
+        settings.anthropic_api_key, settings.claude_model, settings.claude_effort, settings.max_answer_tokens
+    )

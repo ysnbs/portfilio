@@ -9,14 +9,13 @@ from collections.abc import AsyncIterable
 from contextlib import asynccontextmanager
 from typing import Literal
 
-import anthropic
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 
 from .config import Settings, get_settings
-from .llm import ClaudeAnswerer
+from .llm import API_ERRORS, RATE_LIMIT_ERRORS, active_model, make_answerer
 from .rag import FastEmbedder, VectorIndex, load_chunks
 
 log = logging.getLogger("portfolio-rag")
@@ -93,9 +92,7 @@ def create_app(index: VectorIndex | None = None, answerer=None, settings: Settin
             persist_dir=settings.chroma_dir,
             collection=settings.chroma_collection,
         )
-        app.state.answerer = answerer or ClaudeAnswerer(
-            settings.anthropic_api_key, settings.claude_model, settings.claude_effort, settings.max_answer_tokens
-        )
+        app.state.answerer = answerer or make_answerer(settings)
         app.state.stats = Stats()
         app.state.limiter = RateLimiter(settings.rate_limit_per_minute)
         log.info("index ready chunks=%d", len(app.state.index.chunks))
@@ -119,7 +116,7 @@ def create_app(index: VectorIndex | None = None, answerer=None, settings: Settin
 
     @app.get("/health")
     async def health(request: Request) -> Health:
-        return Health(status="ok", chunks=len(request.app.state.index.chunks), model=settings.claude_model)
+        return Health(status="ok", chunks=len(request.app.state.index.chunks), model=active_model(settings))
 
     @app.get("/metrics")
     async def metrics(request: Request) -> Metrics:
@@ -149,12 +146,12 @@ def create_app(index: VectorIndex | None = None, answerer=None, settings: Settin
             history = [t.model_dump() for t in body.history]
             async for text in state.answerer.stream(body.message, hits, history):
                 yield ServerSentEvent(data=text, event="token")
-        except anthropic.RateLimitError:
+        except RATE_LIMIT_ERRORS:
             state.stats.errors += 1
             yield ServerSentEvent(data="The assistant is busy right now, please try again shortly.", event="error")
-        except anthropic.APIError as e:
+        except API_ERRORS as e:
             state.stats.errors += 1
-            log.error("claude_error type=%s", type(e).__name__)
+            log.error("llm_error type=%s", type(e).__name__)
             yield ServerSentEvent(data="The assistant hit an error. Please try again.", event="error")
         except Exception:  # e.g. missing API key / misconfiguration: never crash the stream
             state.stats.errors += 1
