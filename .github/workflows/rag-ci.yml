@@ -70,8 +70,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add metrics.json chatbot-api/knowledge
-          git diff --cached --quiet || git commit -m "ci: update RAG eval metrics [skip ci]"
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "ci: update RAG eval metrics [skip ci]"
+          # main may have moved while CI ran: replay the metrics commit on top of it before pushing.
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
 
   deploy:
     needs: test-and-eval
