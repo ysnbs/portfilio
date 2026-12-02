@@ -12,4 +12,4 @@ Where Yassine studies: he is a student at INSAT (National Institute of Applied S
 He is open to freelance work, internships, and AI Engineer, Generative AI Engineer and MLOps Engineer roles.
 
 ## Contact and hiring
-To hire or contact Yassine use LinkedIn (https://www.linkedin.com/in/ben-slama-mohamed-yassin-84b039318/) or GitHub (https://github.com/ysnbs). The contact section at the bottom of the portfolio has all links.
+To hire or contact Yassine use LinkedIn (https://www.linkedin.com/in/ben-slama-mohamed-yassin-84b039318/) or GitHub (https://github.com/ysnbs), or email yassinebenslama13@gmail.com. The contact section at the bottom of the portfolio has all links.
