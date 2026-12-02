@@ -1,7 +1,7 @@
 {
   "hit_rate": 1.0,
-  "mean_top_score": 0.705257710814476,
+  "mean_top_score": 0.705246701836586,
   "n_questions": 20,
-  "evaluated_at": "2026-12-02T20:36:57.245919+00:00",
-  "commit": "4640aac3b0eec5408f34762871a922fe61af4dc2"
+  "evaluated_at": "2026-12-02T20:40:02.199994+00:00",
+  "commit": "46c0c14630625dbf669eb5d8dda375be1e7c6779"
 }
