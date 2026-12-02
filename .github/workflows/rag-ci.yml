@@ -55,7 +55,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           EMBEDDING_CACHE_DIR: /home/runner/.cache/fastembed
-        run: python -m eval.run_eval --min-hit-rate 0.85 ${{ github.event_name == 'push' && secrets.ANTHROPIC_API_KEY != '' && '--judge' || '' }}
+        run: python -m eval.run_eval --min-hit-rate 0.85 ${{ github.event_name != 'pull_request' && secrets.ANTHROPIC_API_KEY != '' && '--judge' || '' }}
 
       - name: Upload MLflow run
         uses: actions/upload-artifact@v4
@@ -64,7 +64,7 @@ jobs:
           path: chatbot-api/mlflow.db
 
       - name: Publish metrics.json to the site
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         working-directory: .
         run: |
           git config user.name "github-actions[bot]"
