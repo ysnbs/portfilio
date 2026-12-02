@@ -185,3 +185,15 @@ def test_groq_answerer_streams_text():
     assert text == "Yassine knows Azure."
     assert fake.kwargs["stream"] is True and fake.kwargs["reasoning_effort"] == "low"
     assert fake.kwargs["messages"][0]["role"] == "system"
+
+
+def test_dependencies_in_sync():
+    """Vercel installs from pyproject.toml, Docker/CI from requirements.txt: both must list the same deps."""
+    import tomllib
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    pyproject = set(tomllib.loads((root / "pyproject.toml").read_text())["project"]["dependencies"])
+    lines = (root / "requirements.txt").read_text().splitlines()
+    requirements = {ln.strip() for ln in lines if ln.strip() and not ln.startswith("#")}
+    assert pyproject == requirements
