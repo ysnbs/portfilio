@@ -1,0 +1,143 @@
+"""RAG evaluation: retrieval hit-rate@k (always) + LLM-judged faithfulness (when an API key is set).
+
+Logs params/metrics to MLflow and writes ../metrics.json for the portfolio's quality panel.
+Exits non-zero when hit-rate falls below --min-hit-rate (used as a CI deploy gate).
+
+    python -m eval.run_eval                 # retrieval only if no ANTHROPIC_API_KEY
+    python -m eval.run_eval --judge         # + answer generation and faithfulness
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import re
+import statistics
+import subprocess
+import sys
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from app.config import get_settings  # noqa: E402
+from app.llm import ClaudeAnswerer, build_context  # noqa: E402
+from app.rag import FastEmbedder, VectorIndex, load_chunks  # noqa: E402
+
+JUDGE_MODEL = os.getenv("JUDGE_MODEL", "claude-haiku-5-5")
+JUDGE_PROMPT = """You grade a RAG assistant. Given the CONTEXT and the ANSWER, decide whether every \
+factual claim in the ANSWER is supported by the CONTEXT. Saying the information is unavailable counts \
+as supported. Reply with a score from 1 to 5, where 1 is completely unfaithful and 5 is completely \
+faithful. Reply with the score only, as a single number: 1, 2, 3, 4, or 5."""
+PASS_SCORE = 4  # an answer scoring >= PASS_SCORE counts as faithful
+
+
+async def judge(client, context: str, answer: str) -> int:
+    """Return the judge's 1-5 faithfulness score (1 if the reply has no valid score)."""
+    resp = await client.messages.create(
+        model=JUDGE_MODEL,
+        max_tokens=256,
+        output_config={"effort": "low"},
+        system=JUDGE_PROMPT,
+        messages=[{"role": "user", "content": f"CONTEXT:\n{context}\n\nANSWER:\n{answer}"}],
+    )
+    text = "".join(b.text for b in resp.content if b.type == "text")
+    m = re.search(r"\b[1-5]\b", text)
+    if not m:
+        print(f"WARN judge reply has no 1-5 score: {text!r}")
+        return 1
+    return int(m.group())
+
+
+def git_commit() -> str:
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=ROOT).strip()
+    except Exception:
+        return os.getenv("GITHUB_SHA", "local")
+
+
+async def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--judge", action="store_true", help="generate answers and grade faithfulness")
+    ap.add_argument("--min-hit-rate", type=float, default=0.8)
+    ap.add_argument("--out", type=Path, default=ROOT.parent / "metrics.json")
+    args = ap.parse_args()
+
+    s = get_settings()
+    qs = [json.loads(line) for line in (ROOT / "eval" / "questions.jsonl").read_text().splitlines() if line.strip()]
+    index = VectorIndex(
+        load_chunks(s.knowledge_dir),
+        FastEmbedder(s.embedding_model, s.embedding_cache_dir),
+        persist_dir=s.chroma_dir,
+        collection=s.chroma_collection,
+    )
+
+    hits_ok, top_scores, rows = 0, [], []
+    for item in qs:
+        hits = index.search(item["q"], k=s.top_k, min_score=s.min_score)
+        ids = [h.chunk.id for h in hits]
+        ok = any(e in ids for e in item["expect"])
+        hits_ok += ok
+        top_scores.append(hits[0].score if hits else 0.0)
+        rows.append({"q": item["q"], "retrieved": ids, "hit": ok, "hits": hits})
+        print(f"{'HIT ' if ok else 'MISS'} {item['q']}  ->  {ids[:2]}")
+
+    metrics = {
+        "hit_rate": hits_ok / len(qs),
+        "mean_top_score": statistics.fmean(top_scores),
+        "n_questions": len(qs),
+    }
+
+    do_judge = args.judge and (os.getenv("ANTHROPIC_API_KEY") or s.anthropic_api_key)
+    if do_judge:
+        answerer = ClaudeAnswerer(s.anthropic_api_key, s.claude_model, s.claude_effort, s.max_answer_tokens)
+        scores, latencies = [], []
+        for r in rows:
+            t0 = time.perf_counter()
+            answer = await answerer.complete(r["q"], r["hits"]) if r["hits"] else "I don't have that information."
+            latencies.append((time.perf_counter() - t0) * 1000)
+            score = await judge(answerer.client, build_context(r["hits"]), answer)
+            scores.append(score)
+            ok = score >= PASS_SCORE
+            r["answer"], r["faithfulness_score"], r["faithful"] = answer, score, ok
+            print(f"{'FAITHFUL' if ok else 'UNFAITHFUL'} {score}/5 {r['q']}")
+        # Share of answers scoring >= PASS_SCORE (0-1, shown as % on the portfolio) + mean 1-5 score.
+        metrics["faithfulness"] = sum(x >= PASS_SCORE for x in scores) / len(scores)
+        metrics["faithfulness_score_mean"] = statistics.fmean(scores)
+        metrics["p95_latency_ms"] = sorted(latencies)[int(0.95 * (len(latencies) - 1))]
+
+    print(json.dumps(metrics, indent=2))
+
+    try:
+        import mlflow
+
+        mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", f"sqlite:///{(ROOT / 'mlflow.db').as_posix()}"))
+        mlflow.set_experiment("portfolio-rag")
+        with mlflow.start_run(run_name=f"eval-{git_commit()[:7]}"):
+            mlflow.log_params({
+                "embedding_model": s.embedding_model, "llm": s.claude_model, "effort": s.claude_effort,
+                "top_k": s.top_k, "min_score": s.min_score, "judge_model": JUDGE_MODEL if do_judge else "none",
+                "n_chunks": len(index.chunks),
+            })
+            mlflow.log_metrics({k: float(v) for k, v in metrics.items()})
+            mlflow.log_dict([{k: v for k, v in r.items() if k != "hits"} for r in rows], "eval_results.json")
+    except ImportError:
+        print("mlflow not installed; skipping tracking")
+
+    args.out.write_text(json.dumps({
+        **metrics, "evaluated_at": datetime.now(UTC).isoformat(), "commit": git_commit(),
+    }, indent=2))
+    print(f"wrote {args.out}")
+
+    if metrics["hit_rate"] < args.min_hit_rate:
+        print(f"FAIL: hit_rate {metrics['hit_rate']:.2f} < {args.min_hit_rate}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(asyncio.run(main()))

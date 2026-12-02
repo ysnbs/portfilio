@@ -1,0 +1,138 @@
+"""API tests with a fake embedder and fake LLM, so no model download or API key is needed."""
+
+import hashlib
+import json
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import Settings
+from app.main import create_app
+from app.rag import Chunk, VectorIndex, load_chunks
+
+
+class HashEmbedder:
+    """Bag-of-words hashing embedder: deterministic, good enough for keyword-ish retrieval."""
+
+    def embed(self, texts):
+        out = np.zeros((len(texts), 256), dtype=np.float32)
+        for i, t in enumerate(texts):
+            for w in t.lower().split():
+                w = "".join(ch for ch in w if ch.isalnum())
+                if len(w) > 2:
+                    out[i, int(hashlib.md5(w.encode()).hexdigest(), 16) % 256] += 1
+        return out
+
+
+class FakeAnswerer:
+    def __init__(self):
+        self.calls = []
+
+    async def stream(self, question, hits, history):
+        self.calls.append((question, [h.chunk.id for h in hits]))
+        for part in ["Yassine ", "has ", "NVIDIA certificates."]:
+            yield part
+
+
+def parse_sse(text: str):
+    events = []
+    for block in text.strip().split("\n\n"):
+        ev, data = "message", ""
+        for line in block.splitlines():
+            if line.startswith("event:"):
+                ev = line[6:].strip()
+            elif line.startswith("data:"):
+                data += line[5:].strip()
+        events.append((ev, json.loads(data) if data else ""))
+    return events
+
+
+@pytest.fixture
+def client():
+    settings = Settings(rate_limit_per_minute=3, min_score=0.05)
+    chunks = load_chunks(settings.knowledge_dir)
+    index = VectorIndex(chunks, HashEmbedder(), collection="test-api")
+    app = create_app(index=index, answerer=FakeAnswerer(), settings=settings)
+    with TestClient(app) as c:
+        yield c
+
+
+def test_knowledge_base_loads():
+    chunks = load_chunks(Settings().knowledge_dir)
+    ids = {c.id for c in chunks}
+    assert len(chunks) > 20
+    assert "certifications#nvidia-certificates" in ids
+    assert "assistant#deployment-on-azure" in ids
+
+
+def test_health(client):
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json()["status"] == "ok"
+    assert r.json()["chunks"] > 20
+
+
+def test_chat_streams_sources_then_tokens(client):
+    r = client.post("/chat", json={"message": "Which NVIDIA certificates does he have?"})
+    assert r.status_code == 200
+    events = parse_sse(r.text)
+    kinds = [e for e, _ in events]
+    assert kinds[0] == "sources"
+    assert events[0][1], "expected retrieved sources"
+    assert "token" in kinds and kinds[-1] == "done"
+    assert "".join(d for e, d in events if e == "token") == "Yassine has NVIDIA certificates."
+
+
+def test_rejects_long_message(client):
+    r = client.post("/chat", json={"message": "x" * 501})
+    assert r.status_code == 422
+
+
+def test_rate_limit(client):
+    for _ in range(3):
+        assert client.post("/chat", json={"message": "skills"}).status_code == 200
+    assert client.post("/chat", json={"message": "skills"}).status_code == 429
+
+
+def test_cors_blocks_unknown_origin(client):
+    r = client.options("/chat", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
+    assert r.headers.get("access-control-allow-origin") is None
+    ok = client.options("/chat", headers={"Origin": "https://ysnbs.github.io", "Access-Control-Request-Method": "POST"})
+    assert ok.headers.get("access-control-allow-origin") == "https://ysnbs.github.io"
+
+
+def test_vector_index_ranks_relevant_chunk_first():
+    chunks = [Chunk("a", "A", "azure container apps bicep"), Chunk("b", "B", "power bi dax dashboards")]
+    idx = VectorIndex(chunks, HashEmbedder(), collection="test-rank")
+    hits = idx.search("dax dashboards", k=2)
+    assert hits[0].chunk.id == "b"
+    assert hits[0].score > hits[1].score
+
+
+class CountingEmbedder(HashEmbedder):
+    def __init__(self):
+        self.texts_embedded = 0
+
+    def embed(self, texts):
+        self.texts_embedded += len(texts)
+        return super().embed(texts)
+
+
+def test_persistent_index_reused_and_rebuilt_on_change(tmp_path):
+    chunks = [Chunk("a", "A", "azure container apps bicep"), Chunk("b", "B", "power bi dax dashboards")]
+
+    first = CountingEmbedder()
+    assert VectorIndex(chunks, first, persist_dir=tmp_path, collection="test-persist").rebuilt
+    assert first.texts_embedded == 2
+
+    second = CountingEmbedder()
+    idx = VectorIndex(chunks, second, persist_dir=tmp_path, collection="test-persist")
+    assert not idx.rebuilt and second.texts_embedded == 0
+    assert idx.search("dax dashboards", k=1)[0].chunk.id == "b"
+
+    changed = [*chunks, Chunk("c", "C", "mlflow tracking experiments")]
+    third = CountingEmbedder()
+    idx = VectorIndex(changed, third, persist_dir=tmp_path, collection="test-persist")
+    assert idx.rebuilt and third.texts_embedded == 3
+    assert idx.search("mlflow experiments", k=1)[0].chunk.id == "c"

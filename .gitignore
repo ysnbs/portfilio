@@ -1,0 +1,9 @@
+chatbot-api/.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+chatbot-api/mlflow.db
+chatbot-api/mlruns/
+chatbot-api/mlartifacts/
+.env
+chatbot-api/.chroma/

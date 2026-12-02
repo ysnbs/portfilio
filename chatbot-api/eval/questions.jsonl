@@ -1,0 +1,20 @@
+{"q": "Which NVIDIA certificates does Yassine have?", "expect": ["certifications#nvidia-certificates", "certifications#generative-ai-certifications", "certifications#ai-and-deep-learning-certifications"]}
+{"q": "Has he studied deep learning?", "expect": ["certifications#ai-and-deep-learning-certifications", "certifications#nvidia-certificates", "expertise#ai-engineering"]}
+{"q": "What Generative AI experience does he have?", "expect": ["expertise#generative-ai", "certifications#generative-ai-certifications", "skills#generative-ai-skills"]}
+{"q": "Does he know LangChain?", "expect": ["certifications#generative-ai-certifications", "skills#generative-ai-skills", "expertise#generative-ai"]}
+{"q": "What MLOps training has he completed?", "expect": ["certifications#mlops-certifications", "expertise#mlops"]}
+{"q": "Is he certified on Microsoft Azure?", "expect": ["certifications#microsoft-azure-certifications", "expertise#microsoft-azure"]}
+{"q": "Tell me about the AI-300 course", "expect": ["certifications#microsoft-azure-certifications", "expertise#mlops", "expertise#microsoft-azure"]}
+{"q": "How is this chatbot deployed?", "expect": ["assistant#deployment-on-azure", "assistant#architecture-of-the-rag-assistant"]}
+{"q": "How does the RAG pipeline work?", "expect": ["assistant#architecture-of-the-rag-assistant", "projects#portfolio-rag-assistant"]}
+{"q": "How do you evaluate the assistant?", "expect": ["assistant#mlops-pipeline-and-evaluation"]}
+{"q": "Tell me about the real-time chat backend", "expect": ["projects#real-time-chat-backend"]}
+{"q": "What is ytcli?", "expect": ["projects#ytcli"]}
+{"q": "Has he worked with Redis and WebSockets?", "expect": ["projects#real-time-chat-backend", "skills#software-skills"]}
+{"q": "Did he participate in a hackathon?", "expect": ["contributions#veritas-let-no-lie-pass"]}
+{"q": "What did he build for the fitness tracker?", "expect": ["contributions#fittrack", "contributions#fittrack-symfony-rebuild"]}
+{"q": "Does he have robotics experience?", "expect": ["projects#robocup-line-follower", "expertise#ai-engineering"]}
+{"q": "Can he do Power BI dashboards?", "expect": ["certifications#data-analysis-certifications", "skills#data-skills"]}
+{"q": "Where does he study?", "expect": ["profile#education", "profile#who-is-yassine"]}
+{"q": "How can I hire Yassine?", "expect": ["profile#contact-and-hiring", "profile#roles-he-is-looking-for"]}
+{"q": "What programming languages does he use?", "expect": ["skills#software-skills", "skills#data-skills"]}

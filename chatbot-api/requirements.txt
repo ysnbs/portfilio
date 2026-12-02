@@ -1,0 +1,6 @@
+fastapi[standard]>=0.165
+anthropic>=2.15
+fastembed>=0.4
+chromadb>=1.0
+numpy>=1.26
+pydantic-settings>=2.4

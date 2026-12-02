@@ -1,0 +1,203 @@
+// ============================================================
+//  PORTFOLIO DATA: edit this file to update the whole site.
+//  Anything marked TODO is a placeholder for you to fill in.
+// ============================================================
+window.PORTFOLIO = {
+  name: "Mohamed Yassine Ben Slama",
+  shortName: "Yassine",
+  headline: "Software Engineer · Data Analyst · AI, Machine Learning & MLOps Specialist",
+  roles: ["AI Engineer", "Generative AI Engineer", "MLOps Engineer", "Azure ML Practitioner", "Data Analyst", "Software Engineer"],
+  location: "Tunis, Tunisia",
+  school: "INSAT (National Institute of Applied Science and Technology)", // TODO: add degree and expected graduation year
+  avatar: "assets/avatar.jpg",
+  cv: "assets/cv.pdf", // TODO: drop your CV here as assets/cv.pdf
+  bio: [
+    "I build AI systems that hold up in production: retrieval-augmented assistants, LLM applications, and the MLOps plumbing that keeps them tested, tracked and deployed.",
+    "I trained with NVIDIA's Deep Learning Institute in deep learning and prompt engineering, worked through Azure and MLOps tracks, and back it with solid software engineering: FastAPI backends, real-time systems with Redis and WebSockets, Docker, and CI/CD."
+  ],
+
+  links: {
+    github: "https://github.com/ysnbs",
+    linkedin: "https://www.linkedin.com/in/ben-slama-mohamed-yassin-84b039318/",
+    upwork: "", // TODO: paste your Upwork profile URL
+    email: "yassinebenslama13@gmail.com" // TODO: the email address you want visitors to use
+  },
+
+  // Chatbot backend URL (Azure Container Apps). Leave empty to show offline mode.
+  chatApi: "", // e.g. "https://portfolio-rag.<region>.azurecontainerapps.io"
+
+  // The four pillars, each backed by evidence
+  pillars: [
+    {
+      id: "ai",
+      title: "AI Engineering",
+      claim: "Deep learning foundations applied to real problems, from vision to predictive maintenance.",
+      evidence: [
+        "NVIDIA DLI: Fundamentals of Deep Learning",
+        "NVIDIA DLI: Applications of AI for Predictive Maintenance",
+        "RoboCup line-follower robot (C++, embedded control)",
+        "DataCamp Data Analyst track: ML workflow, classification and regression"
+      ],
+      tools: ["PyTorch", "scikit-learn", "OpenCV", "NumPy", "Pandas"]
+    },
+    {
+      id: "genai",
+      title: "Generative AI",
+      claim: "LLM applications grounded in real data with RAG, prompt engineering and tool use.",
+      evidence: [
+        "NVIDIA DLI: Building LLM Applications with Prompt Engineering",
+        "DataCamp: Developing Applications with LangChain",
+        "The RAG assistant on this site: retrieval, grounding, sources",
+        "In progress: IBM RAG & Agentic AI Professional Certificate"
+      ],
+      tools: ["LangChain", "Claude API", "Embeddings", "Vector search", "Prompt engineering"]
+    },
+    {
+      id: "mlops",
+      title: "MLOps",
+      claim: "Models and LLM apps shipped with tests, evaluation, tracking and automated deploys.",
+      evidence: [
+        "DataCamp MLOps Fundamentals track (3 courses)",
+        "Udemy AI-300: Azure Machine Learning Operations Engineer",
+        "This site's assistant: GitHub Actions → RAG eval → MLflow → deploy",
+        "Dockerised multi-service systems (chatapp, ytcli)"
+      ],
+      tools: ["MLflow", "Docker", "GitHub Actions", "pytest", "CI/CD"]
+    },
+    {
+      id: "azure",
+      title: "Microsoft Azure",
+      claim: "Cloud fundamentals through Azure ML operations, with a real workload running on Azure.",
+      evidence: [
+        "DataCamp Microsoft Azure Fundamentals (AZ-900) track",
+        "Azure architecture & services: containers, VMs, networking",
+        "Udemy AI-300: Azure MLOps engineer exam prep",
+        "RAG assistant deployed on Azure Container Apps via Bicep"
+      ],
+      tools: ["Azure Container Apps", "Azure ML", "ACR", "Bicep", "AZ-900"]
+    }
+  ],
+
+  skills: [
+    { group: "Generative AI", items: ["LLMs", "RAG", "Prompt engineering", "LangChain", "Claude API", "Embeddings", "Vector search", "Agents & tool use"] },
+    { group: "AI / ML", items: ["PyTorch", "Deep learning", "scikit-learn", "OpenCV", "YOLO", "Predictive maintenance"] },
+    { group: "MLOps & Cloud", items: ["MLflow", "Docker", "GitHub Actions", "CI/CD", "Azure", "Azure ML", "Container Apps", "Bicep"] },
+    { group: "Data", items: ["Python", "Pandas", "NumPy", "SQL", "Power BI", "DAX", "Power Query", "Matplotlib", "Seaborn", "Statistics"] },
+    { group: "Software", items: ["FastAPI", "WebSockets", "PostgreSQL", "Redis", "C++", "Java", "PHP", "Symfony", "JavaScript"] }
+  ],
+
+  projects: [
+    {
+      name: "Portfolio RAG Assistant",
+      featured: true,
+      flagship: true,
+      summary: "The assistant on this page. FastAPI streams answers from Claude, grounded on a vector index of my work, with sources shown. Every push runs lint, tests and a retrieval and faithfulness evaluation logged to MLflow before deploying to Azure Container Apps.",
+      tags: ["RAG", "FastAPI", "Claude", "fastembed", "MLflow", "GitHub Actions", "Azure"],
+      repo: "https://github.com/ysnbs/ysnbs.github.io/tree/main/chatbot-api"
+    },
+    {
+      name: "Real-Time Chat Backend",
+      featured: true,
+      summary: "Messaging backend with REST and WebSockets. Redis Pub/Sub syncs several FastAPI instances, PostgreSQL stores everything, and each service ships as its own Docker Compose stack so they can run on separate machines.",
+      tags: ["FastAPI", "WebSockets", "Redis Pub/Sub", "PostgreSQL", "Docker"],
+      repo: "https://github.com/ysnbs/chatapp"
+    },
+    {
+      name: "ytcli",
+      featured: true,
+      summary: "An interactive YouTube shell for the terminal. Search, play in mpv, like, comment and manage playlists through the YouTube Data API v3 with OAuth 2.0. Runs locally or in Docker.",
+      tags: ["Python", "OAuth 2.0", "YouTube API", "Docker", "CLI"],
+      repo: "https://github.com/ysnbs/youtube-cli"
+    },
+    {
+      name: "RoboCup Line Follower",
+      featured: false,
+      summary: "Control software for a competition line-following robot.",
+      tags: ["C++", "Robotics", "Embedded"],
+      repo: "https://github.com/ysnbs/suiveur-robcup"
+    },
+    {
+      name: "PrAR",
+      featured: false,
+      summary: "Java application project.",
+      tags: ["Java"],
+      repo: "https://github.com/ysnbs/PrAR"
+    },
+    {
+      name: "Airport Ticket Booking",
+      featured: false,
+      summary: "Web app for booking airport tickets.",
+      tags: ["PHP", "MySQL"],
+      repo: "https://github.com/ysnbs/reserver_ticket_airport"
+    }
+  ],
+
+  contributions: [
+    {
+      name: "Veritas: Let No Lie Pass",
+      context: "Unbreaking News 2.0 Hackathon · team El Tabassi de Novo",
+      summary: "Chromium extension that fights misinformation by combining text heuristic analysis with a client-side image forensics lab. Co-author.",
+      tags: ["JavaScript", "Chrome Extension", "Image forensics"],
+      repo: "https://github.com/Souhail-Bel/Unbreaking-News-2.0-Hackathon"
+    },
+    {
+      name: "Aerobotix INSAT: Anniversary CTF Platform",
+      context: "Aerobotix INSAT club",
+      summary: "Capture-the-flag platform for the club's anniversary event.", // TODO: describe your role
+      tags: ["CTF", "Web"],
+      repo: "https://github.com/Aerobotix-INSAT/Anniversary-CTF-Platform"
+    },
+    {
+      name: "FitTrack",
+      context: "Team project · PHP + Supabase",
+      summary: "Built authentication with remember-me and the diary service for a fitness tracker with dashboards, food database and progress analytics.",
+      tags: ["PHP", "Supabase", "Auth"],
+      repo: "https://github.com/Yassinecoder06/Fitness_Tracker"
+    },
+    {
+      name: "FitTrack (Symfony rebuild)",
+      context: "Team project · 8 commits",
+      summary: "Ported auth (login, sign-up, remember-me) and the diary to Symfony, and fixed the dashboard and navigation.",
+      tags: ["Symfony", "PHP", "Doctrine"],
+      repo: "https://github.com/MohammedAmine-dev/Fitness_Tracker_Symfony"
+    },
+    {
+      name: "Pharmacy Management System",
+      context: "Team project · Java",
+      summary: "Redesigned the desktop UI (v2.0). PR merged January 2026.",
+      tags: ["Java", "UI"],
+      repo: "https://github.com/Warrior-Thorofin/Projet-Gestion-De-Pharmacie"
+    }
+  ],
+
+  // pillar: ai | genai | mlops | azure | data  ·  status: done | progress
+  certifications: [
+    { title: "Building LLM Applications with Prompt Engineering", issuer: "NVIDIA DLI", date: "2026", pillar: "genai", status: "done", url: "" },
+    { title: "Fundamentals of Deep Learning", issuer: "NVIDIA DLI", date: "2026", pillar: "ai", status: "done", url: "" },
+    { title: "Applications of AI for Predictive Maintenance", issuer: "NVIDIA DLI", date: "Nov 2026", pillar: "ai", status: "done", url: "" },
+    { title: "MLOps Fundamentals (track)", issuer: "DataCamp", date: "Nov 2026", pillar: "mlops", status: "done",
+      detail: "MLOps Concepts · Developing ML Models for Production · MLOps Deployment & Life Cycling",
+      url: "https://www.datacamp.com/completed/statement-of-accomplishment/track/261db08ab9abf056cd5f3b740c7627b8d394039e" },
+    { title: "AI-300: Azure Machine Learning Operations Engineer", issuer: "Udemy", date: "2026", pillar: "azure", status: "done",
+      url: "https://www.udemy.com/course/ai-300-azure-machine-learning-operations-engineer-exam-prep/" },
+    { title: "Microsoft Azure Fundamentals AZ-900 (track)", issuer: "DataCamp", date: "Nov 2026", pillar: "azure", status: "done",
+      detail: "Understanding Cloud Computing · Understanding Microsoft Azure · Azure Architecture & Services",
+      url: "https://www.datacamp.com/completed/statement-of-accomplishment/track/4a5dc74afd11cfe02b686730e25eb07d81f2049c" },
+    { title: "Developing Applications with LangChain", issuer: "DataCamp", date: "2026", pillar: "genai", status: "done", url: "" },
+    { title: "Data Analysis with Power BI", issuer: "DataCamp", date: "2026", pillar: "data", status: "done", url: "" },
+    { title: "Data Analyst in Python (track)", issuer: "DataCamp", date: "2026", pillar: "data", status: "done", url: "" },
+    { title: "IBM RAG and Agentic AI Professional Certificate", issuer: "Coursera · IBM", date: "In progress", pillar: "genai", status: "progress", url: "" },
+    { title: "Claude Fundamentals (track)", issuer: "DataCamp", date: "In progress", pillar: "genai", status: "progress", url: "" }
+  ],
+
+  // Learning path, oldest to newest
+  timeline: [
+    { when: "2026", what: "Data Analyst in Python", note: "Pandas, statistics, visualisation, intro to ML" },
+    { when: "2026", what: "Power BI", note: "Modelling, DAX, dashboards" },
+    { when: "2026", what: "Generative AI", note: "NVIDIA prompt engineering · LangChain" },
+    { when: "Oct 2026", what: "Deep learning", note: "NVIDIA Fundamentals of Deep Learning" },
+    { when: "Nov 2026", what: "Azure AZ-900", note: "Cloud, architecture & services" },
+    { when: "Nov 2026", what: "MLOps", note: "MLOps Fundamentals · AI-300 Azure MLOps" },
+    { when: "Now", what: "RAG & agents", note: "IBM RAG & Agentic AI · building this site's assistant" }
+  ]
+};
