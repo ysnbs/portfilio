@@ -145,7 +145,7 @@ def _settings(**kw):
 def test_provider_resolution():
     from app.llm import ClaudeAnswerer, GroqAnswerer, has_llm_key, make_answerer, resolve_provider
 
-    assert resolve_provider(_settings()) == "anthropic"
+    assert resolve_provider(_settings()) == "groq"
     assert not has_llm_key(_settings())
     groq = Settings(_env_file=None, groq_api_key="gsk_test", anthropic_api_key="sk-test", llm_provider=None)
     assert resolve_provider(groq) == "groq" and has_llm_key(groq)

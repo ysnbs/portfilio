@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     claude_effort: str = "low"  # chat Q&A does well at low effort
     max_answer_tokens: int = 1024
 
-    # LLM provider: "groq" (free tier) or "anthropic". Unset -> groq if GROQ_API_KEY is set, else anthropic.
+    # LLM provider: "groq" (free tier, default) or "anthropic" (needs `pip install anthropic`).
     llm_provider: Literal["groq", "anthropic"] | None = None
     groq_api_key: str | None = None
     groq_model: str = "openai/gpt-oss-120b"

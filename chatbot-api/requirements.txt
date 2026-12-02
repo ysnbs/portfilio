@@ -1,5 +1,4 @@
 fastapi[standard]>=0.165
-anthropic>=2.15
 openai>=1.50
 fastembed>=0.4
 chromadb>=1.0

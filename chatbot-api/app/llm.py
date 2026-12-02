@@ -1,14 +1,18 @@
-"""Answer generation (Claude or Groq), grounded strictly on retrieved context."""
+"""Answer generation (Groq by default, Claude optional), grounded strictly on retrieved context."""
 
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
-import anthropic
 import openai
 
 from .rag import Hit
+
+try:  # optional: only needed with LLM_PROVIDER=anthropic (pip install anthropic)
+    import anthropic
+except ImportError:
+    anthropic = None
 
 if TYPE_CHECKING:
     from .config import Settings
@@ -16,8 +20,11 @@ if TYPE_CHECKING:
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 
 # Provider errors, so callers can handle both SDKs the same way.
-RATE_LIMIT_ERRORS = (anthropic.RateLimitError, openai.RateLimitError)
-API_ERRORS = (anthropic.APIError, openai.APIError)
+RATE_LIMIT_ERRORS: tuple[type[Exception], ...] = (openai.RateLimitError,)
+API_ERRORS: tuple[type[Exception], ...] = (openai.APIError,)
+if anthropic is not None:
+    RATE_LIMIT_ERRORS += (anthropic.RateLimitError,)
+    API_ERRORS += (anthropic.APIError,)
 
 SYSTEM_PROMPT = """You are the portfolio assistant for Mohamed Yassine Ben Slama, an AI engineer \
 working in Generative AI, RAG, MLOps and Microsoft Azure. Visitors are recruiters, clients and engineers.
@@ -39,6 +46,8 @@ def build_context(hits: list[Hit]) -> str:
 
 class ClaudeAnswerer:
     def __init__(self, api_key: str | None, model: str, effort: str, max_tokens: int) -> None:
+        if anthropic is None:
+            raise RuntimeError("LLM_PROVIDER=anthropic needs the anthropic package: pip install anthropic")
         self.client = anthropic.AsyncAnthropic(api_key=api_key) if api_key else anthropic.AsyncAnthropic()
         self.model = model
         self.effort = effort
@@ -138,10 +147,8 @@ class GroqAnswerer:
 
 
 def resolve_provider(settings: Settings) -> str:
-    """LLM_PROVIDER if set, else Groq when GROQ_API_KEY is present, else Anthropic."""
-    if settings.llm_provider:
-        return settings.llm_provider
-    return "groq" if settings.groq_api_key else "anthropic"
+    """Groq unless LLM_PROVIDER=anthropic."""
+    return settings.llm_provider or "groq"
 
 
 def active_model(settings: Settings) -> str:
