@@ -1,9 +1,11 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parent.parent
+ON_VERCEL = bool(os.getenv("VERCEL"))
 
 
 class Settings(BaseSettings):
@@ -16,9 +18,10 @@ class Settings(BaseSettings):
     max_answer_tokens: int = 1024
 
     embedding_model: str = "BAAI/bge-small-en-v1.5"
-    embedding_cache_dir: str | None = None
+    # On Vercel (VERCEL=1) only /tmp is writable, so the model cache and Chroma index live there.
+    embedding_cache_dir: str | None = "/tmp/fastembed" if ON_VERCEL else None
     knowledge_dir: Path = ROOT / "knowledge"
-    chroma_dir: Path | None = ROOT / ".chroma"  # None -> in-memory Chroma client
+    chroma_dir: Path | None = Path("/tmp/chroma") if ON_VERCEL else ROOT / ".chroma"  # None -> in-memory
     chroma_collection: str = "portfolio"
     top_k: int = 4
     min_score: float = 0.30
