@@ -53,7 +53,9 @@ def load_chunks(knowledge_dir: Path) -> list[Chunk]:
         sections = re.split(r"^## ", raw, flags=re.M)
         intro = re.sub(r"^# .+$", "", sections[0], flags=re.M).strip()
         if intro:
-            chunks.append(Chunk(id=f"{path.stem}#intro", title=doc_title, text=intro))
+            # Overview chunk: prefixed with the file title like the section chunks below, for better matching.
+            title = f"{doc_title} overview"
+            chunks.append(Chunk(id=f"{path.stem}#intro", title=title, text=f"{title}\n{intro}"))
         for sec in sections[1:]:
             heading, _, body = sec.partition("\n")
             body = body.strip()
@@ -127,15 +129,64 @@ class VectorIndex:
 
     def search(self, query: str, k: int = 4, min_score: float = 0.0) -> list[Hit]:
         q = _normalize(self.embedder.embed([query]))[0]
-        res = self.collection.query(
-            query_embeddings=[q.tolist()], n_results=min(k, len(self.chunks)), include=["distances"]
-        )
-        hits = []
-        for cid, dist in zip(res["ids"][0], res["distances"][0], strict=True):
-            score = 1.0 - float(dist)  # cosine distance -> cosine similarity
-            if score >= min_score:
-                hits.append(Hit(self._by_id[cid], score))
-        return hits
+        forced = [cid for cid in overview_ids(query) if cid in self._by_id]
+        # The knowledge base is small, so score every chunk: forced overview chunks keep their real score.
+        res = self.collection.query(query_embeddings=[q.tolist()], n_results=len(self.chunks), include=["distances"])
+        scores = {cid: 1.0 - float(dist) for cid, dist in zip(res["ids"][0], res["distances"][0], strict=True)}
+        ranked = [cid for cid in res["ids"][0] if scores[cid] >= min_score and cid not in forced]
+        return [Hit(self._by_id[cid], scores[cid]) for cid in (forced + ranked)[:k]]
+
+
+# Questions asking for a list / summary ("all his projects", "summarize his skills") need the overview
+# chunk of that topic, which pure similarity search sometimes ranks too low. English + French cues.
+_LIST_CUES = (
+    "all ",
+    "every",
+    "list",
+    "summary",
+    "summar",
+    "overview",
+    "everything",
+    "complete",
+    "full ",
+    "how many",
+    "tous",
+    "toutes",
+    "liste",
+    "résum",
+    "resum",
+    "tout ",
+)
+_TOPICS = {
+    "projects#intro": ("project", "projet", "built", "portfolio"),
+    "contributions#intro": ("team", "contribution", "collab", "équipe", "equipe"),
+    "certifications#intro": ("certif", "course", "cours", "diploma", "diplôme"),
+    "skills#intro": ("skill", "compétence", "competence", "technolog", "stack", "tools", "can he do"),
+    "expertise#intro": ("expertise", "domain", "speciali", "area"),
+}
+# A plural topic word ("his projects", "ses compétences") also asks for the whole list.
+_PLURALS = (
+    "projects",
+    "projets",
+    "skills",
+    "compétences",
+    "competences",
+    "certifications",
+    "certificats",
+    "contributions",
+    "team projects",
+)
+_PROFILE_CUES = ("everything", "about him", "about yassine", "his profile", "who is", "tout sur", "son profil")
+
+
+def overview_ids(query: str) -> list[str]:
+    """Overview (<file>#intro) chunk ids that a list/summary question needs, most specific first."""
+    q = f" {query.lower()} "
+    wants_list = any(c in q for c in _LIST_CUES + _PLURALS) or "what can he do" in q
+    ids = [cid for cid, words in _TOPICS.items() if wants_list and any(w in q for w in words)]
+    if any(c in q for c in _PROFILE_CUES) and (wants_list or "profile" in q or "profil" in q):
+        ids.append("profile#intro")
+    return ids
 
 
 def _fingerprint(chunks: list[Chunk], embedder: Embedder) -> str:

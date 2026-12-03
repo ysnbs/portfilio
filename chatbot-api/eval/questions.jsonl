@@ -22,3 +22,6 @@
 {"q": "What team projects has he worked on?", "expect": ["contributions#intro"]}
 {"q": "List all his certifications", "expect": ["certifications#intro"]}
 {"q": "What are all his skills?", "expect": ["skills#intro", "skills#generative-ai-skills", "skills#software-skills"]}
+{"q": "Summarize his skills", "expect": ["skills#intro"]}
+{"q": "Give me a summary of his profile", "expect": ["profile#intro"]}
+{"q": "Give me his projects", "expect": ["projects#intro"]}

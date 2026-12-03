@@ -199,3 +199,26 @@ def test_dependencies_in_sync():
     lines = (root / "requirements.txt").read_text().splitlines()
     requirements = {ln.strip() for ln in lines if ln.strip() and not ln.startswith("#")}
     assert pyproject == requirements
+
+
+def test_overview_ids_for_list_and_summary_questions():
+    from app.rag import overview_ids
+
+    assert overview_ids("Give me his projects") == ["projects#intro"]
+    assert overview_ids("Summarize his skills") == ["skills#intro"]
+    assert overview_ids("List all his certifications") == ["certifications#intro"]
+    assert overview_ids("Tell me everything about Yassine") == ["profile#intro"]
+    assert overview_ids("Donne-moi la liste de tous ses projets") == ["projects#intro"]
+    for detail in ("What is ytcli?", "Does he know LangChain?", "How can I hire Yassine?"):
+        assert overview_ids(detail) == [], detail
+
+
+def test_search_always_includes_requested_overview():
+    chunks = [
+        Chunk("projects#intro", "Projects overview", "overview list"),
+        *[Chunk(f"projects#p{i}", f"P{i}", f"projects build tool {i}") for i in range(6)],
+    ]
+    idx = VectorIndex(chunks, HashEmbedder(), collection="test-overview")
+    hits = idx.search("Give me his projects", k=4)
+    assert hits[0].chunk.id == "projects#intro" and len(hits) == 4
+    assert "projects#intro" not in [h.chunk.id for h in idx.search("What is tool 3?", k=4)][:1]

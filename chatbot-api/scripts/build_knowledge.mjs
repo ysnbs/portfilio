@@ -19,12 +19,18 @@ const certLabel = (c) => `${c.title} (${c.issuer}, ${c.status === "progress" ? "
 // Overview paragraphs: written between "# Title" and the first "## ", they become <file>#intro chunks.
 // They answer list questions ("all his projects / certifications / skills") that need more than top_k detail chunks.
 const overview = {
-  profile: `Portfolio at a glance: ${P.shortName} has ${P.projects.length} personal projects, ${P.contributions.length} team projects and contributions, ${P.certifications.length} certifications or courses, and ${P.pillars.length} areas of expertise (${P.pillars.map((p) => p.title).join(", ")}).`,
+  profile: `Complete summary of everything about ${P.shortName} (${P.name}), ${P.headline}, student at ${P.school}.
+Expertise (${P.pillars.length} areas): ${P.pillars.map((p) => p.title).join(", ")}.
+Skills: ${P.skills.map((s) => `${s.group}: ${s.items.slice(0, 5).join(", ")}`).join(". ")}.
+Personal projects (${P.projects.length}): ${P.projects.map((p) => p.name).join(", ")}.
+Team projects and contributions (${P.contributions.length}): ${P.contributions.map((c) => c.name).join(", ")}.
+Certifications and courses (${P.certifications.length}): ${P.certifications.map((c) => c.title).join("; ")}.
+Open to freelance work, internships, and AI Engineer, Generative AI Engineer and MLOps Engineer roles.`,
   expertise: `All of Yassine's areas of expertise (${P.pillars.length}): ${P.pillars.map((p) => `${p.title}: ${p.claim}`).join(" ")}`,
   projects: `Overview of all of Yassine's personal projects (${P.projects.length} in total): ${P.projects.map((p) => `${p.name} (${p.tags.slice(0, 3).join(", ")})`).join("; ")}. Each project has its own section with details.`,
   contributions: `Overview of all team projects and contributions (${P.contributions.length} in total): ${P.contributions.map((c) => `${c.name} (${c.context})`).join("; ")}. Each one has its own section with details.`,
   certifications: `All of Yassine's certifications and courses (${P.certifications.length} in total):\n${list(P.certifications.map(certLabel))}`,
-  skills: `Overview of all of Yassine's skills (${P.skills.length} skill groups: ${P.skills.map((s) => s.group).join(", ")}). Complete skill list: ${P.skills.map((s) => `${s.group}: ${s.items.join(", ")}`).join(". ")}.`,
+  skills: `Summary and overview of all of Yassine's skills (${P.skills.length} skill groups: ${P.skills.map((s) => s.group).join(", ")}). Complete skill list: ${P.skills.map((s) => `${s.group}: ${s.items.join(", ")}`).join(". ")}.`,
 };
 
 const profile = `# Profile

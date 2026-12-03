@@ -1,6 +1,6 @@
 # Skills
 
-Overview of all of Yassine's skills (5 skill groups: Generative AI, AI / ML, MLOps & Cloud, Data, Software). Complete skill list: Generative AI: LLMs, RAG, Prompt engineering, LangChain, Groq API, Claude API, ChromaDB, Embeddings, Vector search, Agents & tool use. AI / ML: PyTorch, Deep learning, scikit-learn, OpenCV, YOLO, Predictive maintenance. MLOps & Cloud: MLflow, Docker, GitHub Actions, CI/CD, Azure, Azure ML, Container Apps, Bicep. Data: Python, Pandas, NumPy, SQL, Power BI, DAX, Power Query, Matplotlib, Seaborn, Statistics. Software: FastAPI, WebSockets, PostgreSQL, Redis, C++, Java, PHP, Symfony, JavaScript.
+Summary and overview of all of Yassine's skills (5 skill groups: Generative AI, AI / ML, MLOps & Cloud, Data, Software). Complete skill list: Generative AI: LLMs, RAG, Prompt engineering, LangChain, Groq API, Claude API, ChromaDB, Embeddings, Vector search, Agents & tool use. AI / ML: PyTorch, Deep learning, scikit-learn, OpenCV, YOLO, Predictive maintenance. MLOps & Cloud: MLflow, Docker, GitHub Actions, CI/CD, Azure, Azure ML, Container Apps, Bicep. Data: Python, Pandas, NumPy, SQL, Power BI, DAX, Power Query, Matplotlib, Seaborn, Statistics. Software: FastAPI, WebSockets, PostgreSQL, Redis, C++, Java, PHP, Symfony, JavaScript.
 
 ## Generative AI skills
 LLMs, RAG, Prompt engineering, LangChain, Groq API, Claude API, ChromaDB, Embeddings, Vector search, Agents & tool use.
