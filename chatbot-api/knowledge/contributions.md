@@ -1,5 +1,7 @@
 # Team work and contributions
 
+Overview of all team projects and contributions (5 in total): Veritas: Let No Lie Pass (Unbreaking News 2.0 Hackathon · team El Tabassi de Novo); Aerobotix INSAT: Anniversary CTF Platform (Aerobotix INSAT club); FitTrack (Team project · PHP + Supabase); FitTrack (Symfony rebuild) (Team project · 8 commits); Pharmacy Management System (Team project · Java). Each one has its own section with details.
+
 ## Veritas: Let No Lie Pass
 Context: Unbreaking News 2.0 Hackathon · team El Tabassi de Novo.
 Chromium extension that fights misinformation by combining text heuristic analysis with a client-side image forensics lab. Co-author.

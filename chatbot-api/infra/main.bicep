@@ -1,12 +1,12 @@
 // Azure Container Apps deployment for the portfolio RAG assistant.
-// az deployment group create -g <rg> -f infra/main.bicep -p image=<acr>.azurecr.io/portfolio-rag:<tag> anthropicApiKey=<key>
+// az deployment group create -g <rg> -f infra/main.bicep -p acrName=<acr> image=<acr>.azurecr.io/portfolio-rag:<tag> groqApiKey=<key>
 param location string = resourceGroup().location
 param name string = 'portfolio-rag'
 param acrName string
 param image string
 @secure()
-param anthropicApiKey string
-param claudeModel string = 'claude-opus-5-5'
+param groqApiKey string
+param groqModel string = 'openai/gpt-oss-120b'
 
 resource acr 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = {
   name: acrName
@@ -47,7 +47,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
       registries: [ { server: acr.properties.loginServer, username: acr.listCredentials().username, passwordSecretRef: 'acr-password' } ]
       secrets: [
         { name: 'acr-password', value: acr.listCredentials().passwords[0].value }
-        { name: 'anthropic-api-key', value: anthropicApiKey }
+        { name: 'groq-api-key', value: groqApiKey }
       ]
     }
     template: {
@@ -57,8 +57,8 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
           image: image
           resources: { cpu: json('0.5'), memory: '1Gi' }
           env: [
-            { name: 'ANTHROPIC_API_KEY', secretRef: 'anthropic-api-key' }
-            { name: 'CLAUDE_MODEL', value: claudeModel }
+            { name: 'GROQ_API_KEY', secretRef: 'groq-api-key' }
+            { name: 'GROQ_MODEL', value: groqModel }
           ]
           probes: [
             { type: 'Liveness', httpGet: { path: '/health', port: 8000 }, initialDelaySeconds: 20, periodSeconds: 30 }

@@ -1,5 +1,7 @@
 # Profile
 
+Portfolio at a glance: Yassine has 6 personal projects, 5 team projects and contributions, 11 certifications or courses, and 4 areas of expertise (AI Engineering, Generative AI, MLOps, Microsoft Azure).
+
 ## Who is Yassine
 Mohamed Yassine Ben Slama (goes by Yassine) is Software Engineer · Data Analyst · AI, Machine Learning & MLOps Specialist. Based in Tunis, Tunisia. Studies at INSAT (National Institute of Applied Science and Technology).
 I build AI systems that hold up in production: retrieval-augmented assistants, LLM applications, and the MLOps plumbing that keeps them tested, tracked and deployed.

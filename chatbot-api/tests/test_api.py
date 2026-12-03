@@ -63,7 +63,9 @@ def test_knowledge_base_loads():
     ids = {c.id for c in chunks}
     assert len(chunks) > 20
     assert "certifications#nvidia-certificates" in ids
-    assert "assistant#deployment-on-azure" in ids
+    assert "assistant#deployment-on-vercel-and-azure-ready" in ids
+    for f in ("profile", "expertise", "projects", "contributions", "certifications", "skills"):
+        assert f"{f}#intro" in ids, f"missing overview chunk {f}#intro"
 
 
 def test_health(client):

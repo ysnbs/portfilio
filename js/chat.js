@@ -22,7 +22,7 @@
     statusEl.classList.toggle("is-online", ok);
     statusEl.classList.toggle("is-offline", !ok);
     statusEl.lastElementChild.textContent = ok
-      ? "Online · RAG over my portfolio · Claude"
+      ? "Online · RAG over my portfolio · Groq"
       : "Offline mode · answering from local data";
   }
 

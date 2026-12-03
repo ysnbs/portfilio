@@ -5,7 +5,7 @@
 {"q": "What MLOps training has he completed?", "expect": ["certifications#mlops-certifications", "expertise#mlops"]}
 {"q": "Is he certified on Microsoft Azure?", "expect": ["certifications#microsoft-azure-certifications", "expertise#microsoft-azure"]}
 {"q": "Tell me about the AI-300 course", "expect": ["certifications#microsoft-azure-certifications", "expertise#mlops", "expertise#microsoft-azure"]}
-{"q": "How is this chatbot deployed?", "expect": ["assistant#deployment-on-azure", "assistant#architecture-of-the-rag-assistant"]}
+{"q": "How is this chatbot deployed?", "expect": ["assistant#deployment-on-vercel-and-azure-ready", "assistant#architecture-of-the-rag-assistant"]}
 {"q": "How does the RAG pipeline work?", "expect": ["assistant#architecture-of-the-rag-assistant", "projects#portfolio-rag-assistant"]}
 {"q": "How do you evaluate the assistant?", "expect": ["assistant#mlops-pipeline-and-evaluation"]}
 {"q": "Tell me about the real-time chat backend", "expect": ["projects#real-time-chat-backend"]}
@@ -18,3 +18,7 @@
 {"q": "Where does he study?", "expect": ["profile#education", "profile#who-is-yassine"]}
 {"q": "How can I hire Yassine?", "expect": ["profile#contact-and-hiring", "profile#roles-he-is-looking-for"]}
 {"q": "What programming languages does he use?", "expect": ["skills#software-skills", "skills#data-skills"]}
+{"q": "What projects has Yassine built?", "expect": ["projects#intro"]}
+{"q": "What team projects has he worked on?", "expect": ["contributions#intro"]}
+{"q": "List all his certifications", "expect": ["certifications#intro"]}
+{"q": "What are all his skills?", "expect": ["skills#intro", "skills#generative-ai-skills", "skills#software-skills"]}

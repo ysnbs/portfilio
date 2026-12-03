@@ -108,4 +108,4 @@ jobs:
             -f infra/main.bicep \
             -p acrName=${{ vars.AZURE_ACR_NAME }} \
                image=${{ vars.AZURE_ACR_NAME }}.azurecr.io/portfolio-rag:${{ github.sha }} \
-               anthropicApiKey=${{ secrets.ANTHROPIC_API_KEY }}
+               groqApiKey=${{ secrets.GROQ_API_KEY }}

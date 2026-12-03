@@ -23,8 +23,8 @@ window.PORTFOLIO = {
     email: "yassinebenslama13@gmail.com" // TODO: the email address you want visitors to use
   },
 
-  // Chatbot backend URL (Azure Container Apps). Leave empty to show offline mode.
-  chatApi: "", // e.g. "https://portfolio-rag.<region>.azurecontainerapps.io"
+  // Chatbot backend URL (the FastAPI app on Vercel). Leave empty to show offline mode.
+  chatApi: "", // e.g. "https://<project>.vercel.app"
 
   // The four pillars, each backed by evidence
   pillars: [
@@ -50,7 +50,7 @@ window.PORTFOLIO = {
         "The RAG assistant on this site: retrieval, grounding, sources",
         "In progress: IBM RAG & Agentic AI Professional Certificate"
       ],
-      tools: ["LangChain", "Claude API", "Embeddings", "Vector search", "Prompt engineering"]
+      tools: ["LangChain", "Groq API", "Claude API", "ChromaDB", "Embeddings", "Prompt engineering"]
     },
     {
       id: "mlops",
@@ -67,19 +67,19 @@ window.PORTFOLIO = {
     {
       id: "azure",
       title: "Microsoft Azure",
-      claim: "Cloud fundamentals through Azure ML operations, with a real workload running on Azure.",
+      claim: "Cloud fundamentals through Azure ML operations, with a real workload packaged and ready for Azure.",
       evidence: [
         "DataCamp Microsoft Azure Fundamentals (AZ-900) track",
         "Azure architecture & services: containers, VMs, networking",
         "Udemy AI-300: Azure MLOps engineer exam prep",
-        "RAG assistant deployed on Azure Container Apps via Bicep"
+        "RAG assistant Azure-ready: Docker image, Bicep template and CI deploy job for Azure Container Apps"
       ],
       tools: ["Azure Container Apps", "Azure ML", "ACR", "Bicep", "AZ-900"]
     }
   ],
 
   skills: [
-    { group: "Generative AI", items: ["LLMs", "RAG", "Prompt engineering", "LangChain", "Claude API", "Embeddings", "Vector search", "Agents & tool use"] },
+    { group: "Generative AI", items: ["LLMs", "RAG", "Prompt engineering", "LangChain", "Groq API", "Claude API", "ChromaDB", "Embeddings", "Vector search", "Agents & tool use"] },
     { group: "AI / ML", items: ["PyTorch", "Deep learning", "scikit-learn", "OpenCV", "YOLO", "Predictive maintenance"] },
     { group: "MLOps & Cloud", items: ["MLflow", "Docker", "GitHub Actions", "CI/CD", "Azure", "Azure ML", "Container Apps", "Bicep"] },
     { group: "Data", items: ["Python", "Pandas", "NumPy", "SQL", "Power BI", "DAX", "Power Query", "Matplotlib", "Seaborn", "Statistics"] },
@@ -91,8 +91,8 @@ window.PORTFOLIO = {
       name: "Portfolio RAG Assistant",
       featured: true,
       flagship: true,
-      summary: "The assistant on this page. FastAPI streams answers from Claude, grounded on a vector index of my work, with sources shown. Every push runs lint, tests and a retrieval and faithfulness evaluation logged to MLflow before deploying to Azure Container Apps.",
-      tags: ["RAG", "FastAPI", "Claude", "fastembed", "MLflow", "GitHub Actions", "Azure"],
+      summary: "The assistant on this page. FastAPI streams answers from Groq (gpt-oss-120b), grounded on a ChromaDB vector index of my work, with sources shown. Every push runs lint, tests and a retrieval and faithfulness evaluation logged to MLflow. It runs on Vercel and is ready to deploy on Azure Container Apps (Docker image + Bicep).",
+      tags: ["RAG", "FastAPI", "Groq", "ChromaDB", "fastembed", "MLflow", "GitHub Actions", "Vercel", "Azure"],
       repo: "https://github.com/ysnbs/ysnbs.github.io/tree/main/chatbot-api"
     },
     {

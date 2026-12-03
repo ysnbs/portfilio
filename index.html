@@ -149,27 +149,27 @@
       <div class="container">
         <header class="section-head">
           <h2 class="section-title reveal">A RAG assistant, built and operated like a product</h2>
-          <p class="section-lede reveal">Ask it anything about my work. It retrieves from a vector index of my projects and certifications, answers with Claude, and shows which sources it used. Behind it: automated evaluation, MLflow tracking and Azure deployment.</p>
+          <p class="section-lede reveal">Ask it anything about my work. It retrieves from a ChromaDB vector index of my projects and certifications, answers with Groq, and shows which sources it used. Behind it: automated evaluation, MLflow tracking, deployment on Vercel, and an Azure-ready setup.</p>
         </header>
 
         <div class="assistant-grid">
           <div class="pipeline reveal" aria-label="RAG pipeline">
             <svg viewBox="0 0 560 372" class="pipeline-svg" role="img" aria-labelledby="pipe-title">
-              <title id="pipe-title">Question to embedding to vector search to top-k context to Claude to streamed answer, deployed on Azure Container Apps with GitHub Actions and MLflow</title>
+              <title id="pipe-title">Question to embedding to vector search to top-k context to Groq to streamed answer, deployed on Vercel and ready for Azure Container Apps, with GitHub Actions and MLflow</title>
               <g class="p-node" data-step="0"><rect x="20" y="30" width="150" height="56" rx="12"/><text x="95" y="63">Question</text></g>
               <g class="p-node" data-step="1"><rect x="205" y="30" width="150" height="56" rx="12"/><text x="280" y="63">Embed (fastembed)</text></g>
-              <g class="p-node" data-step="2"><rect x="390" y="30" width="150" height="56" rx="12"/><text x="465" y="63">Vector search</text></g>
+              <g class="p-node" data-step="2"><rect x="390" y="30" width="150" height="56" rx="12"/><text x="465" y="63">ChromaDB search</text></g>
               <g class="p-node" data-step="3"><rect x="390" y="150" width="150" height="56" rx="12"/><text x="465" y="183">Top-k context</text></g>
-              <g class="p-node" data-step="4"><rect x="205" y="150" width="150" height="56" rx="12"/><text x="280" y="183">Claude</text></g>
+              <g class="p-node" data-step="4"><rect x="205" y="150" width="150" height="56" rx="12"/><text x="280" y="183">Groq LLM</text></g>
               <g class="p-node" data-step="5"><rect x="20" y="150" width="150" height="56" rx="12"/><text x="95" y="183">Answer + sources</text></g>
               <path class="p-link" d="M170 58H205"/><path class="p-link" d="M355 58H390"/>
               <path class="p-link" d="M465 86V150"/><path class="p-link" d="M390 178H355"/><path class="p-link" d="M205 178H170"/>
               <rect class="p-zone" x="10" y="16" width="540" height="206" rx="18"/>
-              <text class="p-zone-label" x="30" y="244">Azure Container Apps · FastAPI · SSE</text>
+              <text class="p-zone-label" x="30" y="244">Vercel · FastAPI · SSE · Azure-ready</text>
               <g class="p-ops">
                 <rect x="20" y="276" width="160" height="50" rx="12"/><text x="100" y="306">GitHub Actions</text>
                 <rect x="200" y="276" width="160" height="50" rx="12"/><text x="280" y="306">RAG eval → MLflow</text>
-                <rect x="380" y="276" width="160" height="50" rx="12"/><text x="460" y="306">Bicep → Azure</text>
+                <rect x="380" y="276" width="160" height="50" rx="12"/><text x="460" y="306">Deploy → Vercel</text>
                 <path class="p-link ops" d="M180 301H200"/><path class="p-link ops" d="M360 301H380"/>
                 <text class="p-zone-label" x="30" y="356">On every push: lint · tests · retrieval hit-rate · faithfulness gate · deploy</text>
               </g>
@@ -273,7 +273,7 @@
     <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
     <div class="chat-suggest" id="chat-suggest">
       <button type="button" class="chip">What are his Gen AI skills?</button>
-      <button type="button" class="chip">Which NVIDIA certificates does he have?</button>
+      <button type="button" class="chip">Which certificates does he have?</button>
       <button type="button" class="chip">How is this assistant deployed?</button>
       <button type="button" class="chip">How can I hire him?</button>
     </div>

@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     knowledge_dir: Path = ROOT / "knowledge"
     chroma_dir: Path | None = Path("/tmp/chroma") if ON_VERCEL else ROOT / ".chroma"  # None -> in-memory
     chroma_collection: str = "portfolio"
-    top_k: int = 4
+    top_k: int = 6
     min_score: float = 0.30
 
     allowed_origins: list[str] = [

@@ -58,12 +58,12 @@
     const art = `<pre class="project-art" aria-label="Example CI run output"><span class="dim">$ gh run view --log  # ci.yml</span>
 <span class="ok">✓</span> ruff check            <span class="dim">0 issues</span>
 <span class="ok">✓</span> pytest                <span class="dim">tests passed</span>
-<span class="ok">✓</span> rag-eval              <span class="k">hit_rate@4</span>=<span class="v" data-metric="hit_rate">n/a</span>
+<span class="ok">✓</span> rag-eval              <span class="k">hit_rate@6</span>=<span class="v" data-metric="hit_rate">n/a</span>
                         <span class="k">faithfulness</span>=<span class="v" data-metric="faithfulness">n/a</span>
 <span class="ok">✓</span> mlflow.log_metrics    <span class="dim">run logged</span>
-<span class="ok">✓</span> docker build → acr
-<span class="ok">✓</span> az deployment (bicep) <span class="dim">containerapp updated</span>
-<span class="dim">deployed to</span> <span class="v">Azure Container Apps</span></pre>`;
+<span class="ok">✓</span> vercel build          <span class="dim">python runtime</span>
+<span class="ok">✓</span> azure-ready           <span class="dim">docker + bicep</span>
+<span class="dim">deployed to</span> <span class="v">Vercel</span></pre>`;
     $("#projects-featured").innerHTML = P.projects.filter((p) => p.featured).map((p) => `
       <article class="project ${p.flagship ? "is-flagship" : ""} reveal">
         ${p.flagship ? art : ""}
