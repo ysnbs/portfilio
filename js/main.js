@@ -281,7 +281,17 @@
     });
 
     // Certificates
-    gsap.from(".cert", { scrollTrigger: { trigger: "#cert-grid", start: "top 85%" }, opacity: 0, y: 30, duration: 0.9, stagger: 0.05, ease: "expo.out" });
+    // IntersectionObserver uses each card's real position, so cards always appear even if the
+    // layout above changes after load (a stale ScrollTrigger left them invisible until a filter click).
+    const certs = gsap.utils.toArray(".cert");
+    gsap.set(certs, { opacity: 0, y: 30 });
+    const certIO = new IntersectionObserver((entries) => {
+      const shown = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+      if (!shown.length) return;
+      shown.forEach((el) => certIO.unobserve(el));
+      gsap.to(shown, { opacity: 1, y: 0, duration: 0.9, stagger: 0.05, ease: "expo.out" });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    certs.forEach((el) => certIO.observe(el));
 
     // Timeline progress draws with scroll
     gsap.to(".tl-progress", { scaleX: 1, ease: "none", scrollTrigger: { trigger: ".timeline", start: "top 85%", end: "bottom 55%", scrub: 0.6 } });
