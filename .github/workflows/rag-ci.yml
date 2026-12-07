@@ -56,7 +56,18 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           EMBEDDING_CACHE_DIR: /home/runner/.cache/fastembed
-        run: python -m eval.run_eval --min-hit-rate 0.85 ${{ github.event_name != 'pull_request' && (secrets.GROQ_API_KEY != '' || secrets.ANTHROPIC_API_KEY != '') && '--judge' || '' }}
+        # Annotations (::notice:: / ::warning::) show on the run summary whether the judge ran.
+        run: |
+          JUDGE=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "::notice::Pull request: faithfulness judge skipped (secrets are not shared with PRs)"
+          elif [ -n "$GROQ_API_KEY" ] || [ -n "$ANTHROPIC_API_KEY" ]; then
+            JUDGE="--judge"
+            echo "::notice::LLM key found (GROQ_API_KEY length ${#GROQ_API_KEY}): running the faithfulness judge"
+          else
+            echo "::warning::No GROQ_API_KEY repository secret visible to this run: faithfulness skipped"
+          fi
+          python -m eval.run_eval --min-hit-rate 0.85 $JUDGE
 
       - name: Upload MLflow run
         uses: actions/upload-artifact@v4

@@ -115,7 +115,9 @@ async def main() -> int:
                 print(f"{'FAITHFUL' if ok else 'UNFAITHFUL'} {score}/5 {r['q']}")
         except API_ERRORS as e:
             # e.g. no credits / rate limit: keep the retrieval gate and metrics, just skip faithfulness.
-            print(f"WARN faithfulness judge skipped ({type(e).__name__}): {getattr(e, 'message', e)}")
+            # "::warning::" makes it an annotation on the GitHub Actions run summary page.
+            prefix = "::warning::" if os.getenv("GITHUB_ACTIONS") else "WARN "
+            print(f"{prefix}faithfulness judge skipped ({type(e).__name__}): {getattr(e, 'message', e)}")
             do_judge = False
         else:
             # Share of answers scoring >= PASS_SCORE (0-1, shown as % on the portfolio) + mean 1-5 score.
