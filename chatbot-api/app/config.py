@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     # On Vercel (VERCEL=1) only /tmp is writable, so the model cache and Chroma index live there.
     embedding_cache_dir: str | None = "/tmp/fastembed" if ON_VERCEL else None
+    # Model files shipped with the code (used when present, so no download at startup).
+    embedding_model_dir: Path | None = ROOT / "models" / "bge-small-en-v1.5"
     knowledge_dir: Path = ROOT / "knowledge"
     chroma_dir: Path | None = Path("/tmp/chroma") if ON_VERCEL else ROOT / ".chroma"  # None -> in-memory
     chroma_collection: str = "portfolio"

@@ -18,13 +18,20 @@ class Embedder(Protocol):
 
 
 class FastEmbedder:
-    """Local ONNX embeddings (no external API), ~130MB model downloaded once."""
+    """Local ONNX embeddings (no external API).
 
-    def __init__(self, model_name: str, cache_dir: str | None = None) -> None:
+    If `model_dir` holds the model files (shipped in the repo under models/), they are loaded from disk:
+    serverless hosts like Vercel cannot download the model from Hugging Face at startup.
+    Otherwise the model (~66MB) is downloaded once into `cache_dir`.
+    """
+
+    def __init__(self, model_name: str, cache_dir: str | None = None, model_dir: Path | None = None) -> None:
         from fastembed import TextEmbedding
 
         self.name = model_name
-        self._model = TextEmbedding(model_name=model_name, cache_dir=cache_dir)
+        local = model_dir is not None and (model_dir / "model_optimized.onnx").is_file()
+        extra = {"specific_model_path": str(model_dir)} if local else {}
+        self._model = TextEmbedding(model_name=model_name, cache_dir=cache_dir, **extra)
 
     def embed(self, texts: list[str]) -> np.ndarray:
         return np.asarray(list(self._model.embed(texts)), dtype=np.float32)

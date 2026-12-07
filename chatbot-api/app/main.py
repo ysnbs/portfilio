@@ -88,7 +88,7 @@ def create_app(index: VectorIndex | None = None, answerer=None, settings: Settin
     async def lifespan(app: FastAPI):
         app.state.index = index or VectorIndex(
             load_chunks(settings.knowledge_dir),
-            FastEmbedder(settings.embedding_model, settings.embedding_cache_dir),
+            FastEmbedder(settings.embedding_model, settings.embedding_cache_dir, settings.embedding_model_dir),
             persist_dir=settings.chroma_dir,
             collection=settings.chroma_collection,
         )

@@ -77,7 +77,7 @@ async def main() -> int:
     qs = [json.loads(line) for line in (ROOT / "eval" / "questions.jsonl").read_text().splitlines() if line.strip()]
     index = VectorIndex(
         load_chunks(s.knowledge_dir),
-        FastEmbedder(s.embedding_model, s.embedding_cache_dir),
+        FastEmbedder(s.embedding_model, s.embedding_cache_dir, s.embedding_model_dir),
         persist_dir=s.chroma_dir,
         collection=s.chroma_collection,
     )
