@@ -24,7 +24,7 @@ window.PORTFOLIO = {
   },
 
   // Chatbot backend URL (the FastAPI app on Vercel). Leave empty to show offline mode.
-  chatApi: "", // e.g. "https://<project>.vercel.app"
+  chatApi: "https://ysnbs-github-io.vercel.app",
 
   // The four pillars, each backed by evidence
   pillars: [
