@@ -7,3 +7,4 @@ chatbot-api/mlruns/
 chatbot-api/mlartifacts/
 .env
 chatbot-api/.chroma/
+ADD_PROJECT_PROMPT.md

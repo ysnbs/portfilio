@@ -1,11 +1,21 @@
 # Projects
 
-Overview of all of Yassine's personal projects (6 in total): Portfolio RAG Assistant (RAG, FastAPI, Groq); Real-Time Chat Backend (FastAPI, WebSockets, Redis Pub/Sub); ytcli (Python, OAuth 2.0, YouTube API); RoboCup Line Follower (C++, Robotics, Embedded); PrAR (Java); Airport Ticket Booking (PHP, MySQL). Each project has its own section with details.
+Overview of all of Yassine's personal projects (8 in total): Portfolio RAG Assistant (RAG, FastAPI, Groq); FireGuard: MLOps Fire & Smoke Detection (YOLO, DVC, MLflow); Herd Management SaaS (React, Vite, Express); Real-Time Chat Backend (FastAPI, WebSockets, Redis Pub/Sub); ytcli (Python, OAuth 2.0, YouTube API); RoboCup Line Follower (C++, Robotics, Embedded); PrAR (Java); Airport Ticket Booking (PHP, MySQL). Each project has its own section with details.
 
 ## Portfolio RAG Assistant
 The assistant on this page. FastAPI streams answers from Groq (gpt-oss-120b), grounded on a ChromaDB vector index of my work, with sources shown. Every push runs lint, tests and a retrieval and faithfulness evaluation logged to MLflow. It runs on Vercel and is ready to deploy on Azure Container Apps (Docker image + Bicep).
 Tech stack: RAG, FastAPI, Groq, ChromaDB, fastembed, MLflow, GitHub Actions, Vercel, Azure.
 Repository: https://github.com/ysnbs/ysnbs.github.io/tree/main/chatbot-api
+
+## FireGuard: MLOps Fire & Smoke Detection
+End-to-end MLOps project: a YOLO11s detector spots fire and smoke in camera frames (mAP50 0.79 on a frozen test set). A reproducible DVC + MLflow pipeline with Optuna tuning and quality gates decides which model gets registered, and FastAPI serves it with a live camera dashboard, Prometheus/Grafana monitoring, Evidently drift detection and a hardened Docker image.
+Tech stack: YOLO, DVC, MLflow, Optuna, FastAPI, Prometheus, Grafana, Docker.
+Repository: https://github.com/ysnbs/MLOPS-PFE-PROJECT
+
+## Herd Management SaaS
+Responsive web app for farmers to manage a herd: animals, births, vaccinations, events, an archive of sold or dead animals and a financial report, with sign-up and e-mail confirmation and a French/Arabic (RTL) interface. Live on Vercel.
+Tech stack: React, Vite, Express, Supabase, PostgreSQL, Vercel.
+Repository: https://github.com/ysnbs/saasagriapp
 
 ## Real-Time Chat Backend
 Messaging backend with REST and WebSockets. Redis Pub/Sub syncs several FastAPI instances, PostgreSQL stores everything, and each service ships as its own Docker Compose stack so they can run on separate machines.

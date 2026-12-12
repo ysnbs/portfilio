@@ -25,6 +25,7 @@ Models and LLM apps shipped with tests, evaluation, tracking and automated deplo
 Evidence:
 - DataCamp MLOps Fundamentals track (3 courses)
 - Udemy AI-300: Azure Machine Learning Operations Engineer
+- FireGuard: DVC + MLflow pipeline with quality gates, model registry, monitoring and drift detection
 - This site's assistant: GitHub Actions → RAG eval → MLflow → deploy
 - Dockerised multi-service systems (chatapp, ytcli)
 Tools: MLflow, Docker, GitHub Actions, pytest, CI/CD.

@@ -59,6 +59,7 @@ window.PORTFOLIO = {
       evidence: [
         "DataCamp MLOps Fundamentals track (3 courses)",
         "Udemy AI-300: Azure Machine Learning Operations Engineer",
+        "FireGuard: DVC + MLflow pipeline with quality gates, model registry, monitoring and drift detection",
         "This site's assistant: GitHub Actions → RAG eval → MLflow → deploy",
         "Dockerised multi-service systems (chatapp, ytcli)"
       ],
@@ -81,9 +82,9 @@ window.PORTFOLIO = {
   skills: [
     { group: "Generative AI", items: ["LLMs", "RAG", "Prompt engineering", "LangChain", "Groq API", "Claude API", "ChromaDB", "Embeddings", "Vector search", "Agents & tool use"] },
     { group: "AI / ML", items: ["PyTorch", "Deep learning", "scikit-learn", "OpenCV", "YOLO", "Predictive maintenance"] },
-    { group: "MLOps & Cloud", items: ["MLflow", "Docker", "GitHub Actions", "CI/CD", "Azure", "Azure ML", "Container Apps", "Bicep"] },
+    { group: "MLOps & Cloud", items: ["MLflow", "DVC", "Optuna", "Docker", "GitHub Actions", "CI/CD", "Prometheus", "Grafana", "Azure", "Azure ML", "Container Apps", "Bicep"] },
     { group: "Data", items: ["Python", "Pandas", "NumPy", "SQL", "Power BI", "DAX", "Power Query", "Matplotlib", "Seaborn", "Statistics"] },
-    { group: "Software", items: ["FastAPI", "WebSockets", "PostgreSQL", "Redis", "C++", "Java", "PHP", "Symfony", "JavaScript"] }
+    { group: "Software", items: ["FastAPI", "WebSockets", "PostgreSQL", "Redis", "C++", "Java", "PHP", "Symfony", "JavaScript", "React", "Express", "Supabase"] }
   ],
 
   projects: [
@@ -94,6 +95,20 @@ window.PORTFOLIO = {
       summary: "The assistant on this page. FastAPI streams answers from Groq (gpt-oss-120b), grounded on a ChromaDB vector index of my work, with sources shown. Every push runs lint, tests and a retrieval and faithfulness evaluation logged to MLflow. It runs on Vercel and is ready to deploy on Azure Container Apps (Docker image + Bicep).",
       tags: ["RAG", "FastAPI", "Groq", "ChromaDB", "fastembed", "MLflow", "GitHub Actions", "Vercel", "Azure"],
       repo: "https://github.com/ysnbs/ysnbs.github.io/tree/main/chatbot-api"
+    },
+    {
+      name: "FireGuard: MLOps Fire & Smoke Detection",
+      featured: true,
+      summary: "End-to-end MLOps project: a YOLO11s detector spots fire and smoke in camera frames (mAP50 0.79 on a frozen test set). A reproducible DVC + MLflow pipeline with Optuna tuning and quality gates decides which model gets registered, and FastAPI serves it with a live camera dashboard, Prometheus/Grafana monitoring, Evidently drift detection and a hardened Docker image.",
+      tags: ["YOLO", "DVC", "MLflow", "Optuna", "FastAPI", "Prometheus", "Grafana", "Docker"],
+      repo: "https://github.com/ysnbs/MLOPS-PFE-PROJECT"
+    },
+    {
+      name: "Herd Management SaaS",
+      featured: false,
+      summary: "Responsive web app for farmers to manage a herd: animals, births, vaccinations, events, an archive of sold or dead animals and a financial report, with sign-up and e-mail confirmation and a French/Arabic (RTL) interface. Live on Vercel.",
+      tags: ["React", "Vite", "Express", "Supabase", "PostgreSQL", "Vercel"],
+      repo: "https://github.com/ysnbs/saasagriapp"
     },
     {
       name: "Real-Time Chat Backend",
