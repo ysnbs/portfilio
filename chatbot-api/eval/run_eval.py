@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT))
 from app.config import get_settings  # noqa: E402
 from app.llm import (  # noqa: E402
     API_ERRORS,
+    RATE_LIMIT_ERRORS,
     active_model,
     build_context,
     has_llm_key,
@@ -43,8 +44,12 @@ PASS_SCORE = 4  # an answer scoring >= PASS_SCORE counts as faithful
 
 
 def judge_model(settings) -> str:
-    """JUDGE_MODEL if set; else Claude Haiku (Anthropic) or the same Groq model as the answers."""
-    default = "claude-haiku-5-5" if resolve_provider(settings) == "anthropic" else settings.groq_model
+    """JUDGE_MODEL if set; else Claude Haiku (Anthropic) or Groq's gpt-oss-20b.
+
+    Groq's free tier allows 100 requests/day *per model*: judging with a different model than the one
+    answering keeps the live chatbot's daily quota for visitors (one eval = 31 answers + 31 judge calls).
+    """
+    default = "claude-haiku-5-5" if resolve_provider(settings) == "anthropic" else "openai/gpt-oss-20b"
     return os.getenv("JUDGE_MODEL", default)
 
 
@@ -57,6 +62,24 @@ async def judge(answerer, model: str, context: str, answer: str) -> int:
         print(f"WARN judge reply has no 1-5 score: {text!r}")
         return 1
     return int(m.group())
+
+
+async def with_retry(make_call, tries: int = 6):
+    """Await make_call(), waiting and retrying on rate limits (Groq free tier: 8000 tokens/min).
+
+    Returns (result, ms of the successful attempt) so waiting does not inflate the latency metric.
+    """
+    for attempt in range(tries):
+        t0 = time.perf_counter()
+        try:
+            return await make_call(), (time.perf_counter() - t0) * 1000
+        except RATE_LIMIT_ERRORS:
+            if attempt == tries - 1:
+                raise
+            wait = 10 * (attempt + 1)
+            print(f"rate limited, retrying in {wait}s")
+            await asyncio.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def git_commit() -> str:
@@ -105,10 +128,13 @@ async def main() -> int:
         scores, latencies = [], []
         try:
             for r in rows:
-                t0 = time.perf_counter()
-                answer = await answerer.complete(r["q"], r["hits"]) if r["hits"] else "I don't have that information."
-                latencies.append((time.perf_counter() - t0) * 1000)
-                score = await judge(answerer, jmodel, build_context(r["hits"]), answer)
+                if r["hits"]:
+                    answer, ms = await with_retry(lambda r=r: answerer.complete(r["q"], r["hits"]))
+                else:
+                    answer, ms = "I don't have that information.", 0.0
+                latencies.append(ms)
+                ctx = build_context(r["hits"])
+                score, _ = await with_retry(lambda ctx=ctx, answer=answer: judge(answerer, jmodel, ctx, answer))
                 scores.append(score)
                 ok = score >= PASS_SCORE
                 r["answer"], r["faithfulness_score"], r["faithful"] = answer, score, ok
