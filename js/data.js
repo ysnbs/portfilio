@@ -60,6 +60,7 @@ window.PORTFOLIO = {
         "DataCamp MLOps Fundamentals track (3 courses)",
         "Udemy AI-300: Azure Machine Learning Operations Engineer",
         "FireGuard: DVC + MLflow pipeline with quality gates, model registry, monitoring and drift detection",
+        "Diabetes Risk Prediction: drift-triggered automatic retraining with a champion quality gate",
         "This site's assistant: GitHub Actions → RAG eval → MLflow → deploy",
         "Dockerised multi-service systems (chatapp, ytcli)"
       ],
@@ -81,8 +82,8 @@ window.PORTFOLIO = {
 
   skills: [
     { group: "Generative AI", items: ["LLMs", "RAG", "Prompt engineering", "LangChain", "Groq API", "Claude API", "ChromaDB", "Embeddings", "Vector search", "Agents & tool use"] },
-    { group: "AI / ML", items: ["PyTorch", "Deep learning", "scikit-learn", "OpenCV", "YOLO", "Predictive maintenance"] },
-    { group: "MLOps & Cloud", items: ["MLflow", "DVC", "Optuna", "Docker", "GitHub Actions", "CI/CD", "Prometheus", "Grafana", "Azure", "Azure ML", "Container Apps", "Bicep"] },
+    { group: "AI / ML", items: ["PyTorch", "Deep learning", "scikit-learn", "OpenCV", "XGBoost", "LightGBM", "YOLO", "Feature selection", "Predictive maintenance"] },
+    { group: "MLOps & Cloud", items: ["MLflow", "DVC", "Optuna", "Docker", "GitHub Actions", "CI/CD", "Prometheus", "Grafana", "Evidently", "Kubernetes", "Trivy", "AWS S3", "Azure", "Azure ML", "Container Apps", "Bicep"] },
     { group: "Data", items: ["Python", "Pandas", "NumPy", "SQL", "Power BI", "DAX", "Power Query", "Matplotlib", "Seaborn", "Statistics"] },
     { group: "Software", items: ["FastAPI", "WebSockets", "PostgreSQL", "Redis", "C++", "Java", "PHP", "Symfony", "JavaScript", "React", "Express", "Supabase"] }
   ],
@@ -104,6 +105,13 @@ window.PORTFOLIO = {
       repo: "https://github.com/ysnbs/MLOPS-PFE-PROJECT"
     },
     {
+      name: "Diabetes Risk Prediction: Self-Retraining MLOps",
+      featured: true,
+      summary: "End-to-end MLOps on the Pima diabetes dataset where the loop closes itself: production predictions and real outcomes are logged, Evidently detects drift, a Prometheus/Grafana alert triggers GitHub Actions to retrain on the new labeled cases, and a quality gate only promotes the model if it is not worse than the MLflow champion. Logistic regression beat XGBoost and LightGBM (test ROC-AUC 0.816, recall 0.741). 6-stage DVC pipeline on AWS S3, Trivy-scanned images, hardened Kubernetes deployment.",
+      tags: ["MLflow", "DVC", "AWS S3", "Evidently", "GitHub Actions", "Kubernetes", "FastAPI", "Optuna"],
+      repo: "https://github.com/ysnbs/diabetes_detection"
+    },
+    {
       name: "Herd Management SaaS",
       featured: false,
       summary: "Responsive web app for farmers to manage a herd: animals, births, vaccinations, events, an archive of sold or dead animals and a financial report, with sign-up and e-mail confirmation and a French/Arabic (RTL) interface. Live on Vercel.",
@@ -119,7 +127,7 @@ window.PORTFOLIO = {
     },
     {
       name: "ytcli",
-      featured: true,
+      featured: false,
       summary: "An interactive YouTube shell for the terminal. Search, play in mpv, like, comment and manage playlists through the YouTube Data API v3 with OAuth 2.0. Runs locally or in Docker.",
       tags: ["Python", "OAuth 2.0", "YouTube API", "Docker", "CLI"],
       repo: "https://github.com/ysnbs/youtube-cli"

@@ -27,3 +27,5 @@
 {"q": "Give me his projects", "expect": ["projects#intro"]}
 {"q": "Tell me about the FireGuard fire detection project", "expect": ["projects#fireguard-mlops-fire-smoke-detection"]}
 {"q": "What is his herd management app?", "expect": ["projects#herd-management-saas"]}
+{"q": "Tell me about his diabetes prediction project", "expect": ["projects#diabetes-risk-prediction-self-retraining-mlops"]}
+{"q": "Has he built automatic retraining triggered by data drift?", "expect": ["projects#diabetes-risk-prediction-self-retraining-mlops"]}

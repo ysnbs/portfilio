@@ -2,8 +2,8 @@
 
 Complete summary of everything about Yassine (Mohamed Yassine Ben Slama), Software Engineer · Data Analyst · AI, Machine Learning & MLOps Specialist, student at INSAT (National Institute of Applied Science and Technology).
 Expertise (4 areas): AI Engineering, Generative AI, MLOps, Microsoft Azure.
-Skills: Generative AI: LLMs, RAG, Prompt engineering, LangChain, Groq API. AI / ML: PyTorch, Deep learning, scikit-learn, OpenCV, YOLO. MLOps & Cloud: MLflow, DVC, Optuna, Docker, GitHub Actions. Data: Python, Pandas, NumPy, SQL, Power BI. Software: FastAPI, WebSockets, PostgreSQL, Redis, C++.
-Personal projects (8): Portfolio RAG Assistant, FireGuard: MLOps Fire & Smoke Detection, Herd Management SaaS, Real-Time Chat Backend, ytcli, RoboCup Line Follower, PrAR, Airport Ticket Booking.
+Skills: Generative AI: LLMs, RAG, Prompt engineering, LangChain, Groq API. AI / ML: PyTorch, Deep learning, scikit-learn, OpenCV, XGBoost. MLOps & Cloud: MLflow, DVC, Optuna, Docker, GitHub Actions. Data: Python, Pandas, NumPy, SQL, Power BI. Software: FastAPI, WebSockets, PostgreSQL, Redis, C++.
+Personal projects (9): Portfolio RAG Assistant, FireGuard: MLOps Fire & Smoke Detection, Diabetes Risk Prediction: Self-Retraining MLOps, Herd Management SaaS, Real-Time Chat Backend, ytcli, RoboCup Line Follower, PrAR, Airport Ticket Booking.
 Team projects and contributions (5): Veritas: Let No Lie Pass, Aerobotix INSAT: Anniversary CTF Platform, FitTrack, FitTrack (Symfony rebuild), Pharmacy Management System.
 Certifications and courses (11): Building LLM Applications with Prompt Engineering; Fundamentals of Deep Learning; Applications of AI for Predictive Maintenance; MLOps Fundamentals (track); AI-300: Azure Machine Learning Operations Engineer; Microsoft Azure Fundamentals AZ-900 (track); Developing Applications with LangChain; Data Analysis with Power BI; Data Analyst in Python (track); IBM RAG and Agentic AI Professional Certificate; Claude Fundamentals (track).
 Open to freelance work, internships, and AI Engineer, Generative AI Engineer and MLOps Engineer roles.
