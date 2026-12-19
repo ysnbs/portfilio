@@ -127,7 +127,7 @@ window.PORTFOLIO = {
     },
     {
       name: "ytcli",
-      featured: false,
+      featured: true,
       summary: "An interactive YouTube shell for the terminal. Search, play in mpv, like, comment and manage playlists through the YouTube Data API v3 with OAuth 2.0. Runs locally or in Docker.",
       tags: ["Python", "OAuth 2.0", "YouTube API", "Docker", "CLI"],
       repo: "https://github.com/ysnbs/youtube-cli"
