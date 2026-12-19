@@ -93,8 +93,9 @@
         <div class="cert-top"><span class="cert-issuer">${esc(c.issuer)}</span><span class="cert-date">${esc(c.date)}</span></div>
         <h3>${esc(c.title)}</h3>
         ${c.detail ? `<p class="cert-detail">${esc(c.detail)}</p>` : ""}
-        ${c.url ? `<a class="cert-link" href="${c.url}" target="_blank" rel="noopener">View credential ${ICON.ext}</a>`
-          : `<span class="cert-pending">${c.status === "progress" ? "In progress" : "Credential on LinkedIn"}</span>`}
+        ${c.url ? `<span class="cert-actions"><a class="cert-link" href="${c.url}" target="_blank" rel="noopener">View credential ${ICON.ext}</a>${c.verify ? `<a class="cert-verify" href="${c.verify}" target="_blank" rel="noopener">Verify</a>` : ""}</span>`
+          : c.status === "progress" ? `<span class="cert-pending">In progress</span>`
+          : `<a class="cert-link" href="${P.links.linkedin.replace(/\/?$/, "/")}details/certifications/" target="_blank" rel="noopener">View on LinkedIn ${ICON.ext}</a>`}
       </li>`).join("");
 
     // Timeline
@@ -313,7 +314,7 @@
     });
 
     // Contact title
-    gsap.from(".contact-title", { scrollTrigger: { trigger: ".contact", start: "top 75%" }, opacity: 0, y: 40, filter: "blur(8px)", duration: 1.3, ease: "expo.out" });
+    gsap.fromTo(".contact-title", { opacity: 0, y: 40, filter: "blur(8px)" }, { scrollTrigger: { trigger: ".contact", start: "top 75%" }, opacity: 1, y: 0, filter: "blur(0px)", duration: 1.3, ease: "expo.out" });
   }
 
   document.addEventListener("DOMContentLoaded", () => {

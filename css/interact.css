@@ -1,0 +1,35 @@
+/* Pointer interactions driven by js/interact.js. Decorative only: hidden for touch and forced colours. */
+
+.skill-group, .cert, .pillar, .project { position: relative; --glow: #8ec5ff; }
+.skill-group { --glow: var(--t1); }
+
+/* Flashlight: soft surface glow plus a 1px rim lit only near the pointer. */
+.fl {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(255px circle at var(--fx, -999px) var(--fy, -999px),
+    color-mix(in oklab, var(--glow) 13%, transparent), transparent 70%);
+}
+.fl::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px;
+  background: radial-gradient(255px circle at var(--fx, -999px) var(--fy, -999px),
+    color-mix(in oklab, var(--glow) 70%, white) 0%,
+    color-mix(in oklab, var(--glow) 55%, transparent) 35%,
+    transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.is-lit > .fl { opacity: 1; }
+
+/* Tilted surfaces: keep the back face hidden and edges crisp. */
+.home-tile, .cert, .pillar, .skill-group { backface-visibility: hidden; }
+
+/* Magnetic chips: lean toward the pointer while hovered (values from JS, -1..1). */
+.skill-group li.skill-chip:hover {
+  translate: calc(var(--cx, 0) * 4px) calc(var(--cy, 0) * 3px - 3px);
+  transition-duration: .18s, .3s, .3s, .3s, .5s;
+}
+
+@media (forced-colors: active), (hover: none) { .fl { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fl { transition: none; } }

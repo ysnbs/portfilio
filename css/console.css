@@ -1,0 +1,283 @@
+/* ============================================================
+   Console theme: a home-screen-inspired layer on top of style.css.
+   Deep blue animated waves, glassy tiles, a bright focus highlight,
+   a horizontal home menu and a skills "library".
+   Remove this file + js/console.js to go back to the original look.
+   ============================================================ */
+:root {
+  --bg: #021338;
+  --bg-2: #04205a;
+  --surface: rgba(255, 255, 255, .06);
+  --surface-2: rgba(255, 255, 255, .1);
+  --line: rgba(255, 255, 255, .14);
+  --line-strong: rgba(255, 255, 255, .28);
+  --fg: #FFFFFF;
+  --fg-2: #D3E0F5;
+  --fg-3: #A9BCDC;
+  --accent: #1F7AE0;
+  --accent-hi: #5AB0FF;
+  --cyan: #7FD3FF;
+  --focus: 0 0 0 2px #fff, 0 0 26px 4px rgba(120, 190, 255, .55);
+  --tile-ease: cubic-bezier(.2, .9, .25, 1.15);
+  --ease-smooth: cubic-bezier(.22, 1, .36, 1);
+}
+
+body {
+  background: radial-gradient(120% 90% at 50% 0%, #0a3d9c 0%, #032a78 35%, #021338 75%) fixed;
+}
+::selection { background: rgba(90, 176, 255, .5); }
+
+/* Animated waves behind everything */
+#console-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+#hero-canvas { display: none; }
+
+/* ---------- Top status bar ---------- */
+.nav {
+  background: linear-gradient(180deg, rgba(2, 19, 56, .85), rgba(2, 19, 56, 0)) !important;
+  border-bottom: 0 !important;
+  backdrop-filter: blur(6px);
+}
+.nav-logo span { font-weight: 600; letter-spacing: .02em; }
+.nav-links a { border-radius: 999px; transition: background-color .2s, box-shadow .2s; }
+.nav-links a:hover, .nav-links a:focus-visible { background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+.console-clock {
+  font: 500 1.05rem/1 var(--font-display);
+  letter-spacing: .04em;
+  color: #fff;
+  margin-left: 18px;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 760px) { .console-clock { display: none; } }
+
+/* ---------- Home menu (horizontal tiles) ---------- */
+/* Every tile keeps one layout size. The active tile grows with `scale` and the tiles after it
+   slide over with `translate`, so selection changes run on the compositor (no layout per frame). */
+.home-menu { --tile: 104px; --grow: 1.42; --shift: calc(var(--tile) * (var(--grow) - 1)); padding: 28px 0 8px; }
+.home-menu-inner { width: var(--container); margin-inline: auto; }
+.home-row {
+  list-style: none; margin: 0;
+  padding: calc(var(--shift) + 14px) calc(var(--shift) + 8px) 24px 8px;
+  display: flex; gap: 14px; align-items: flex-end;
+  overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+}
+.home-row::-webkit-scrollbar { display: none; }
+.home-row li { flex: 0 0 auto; transition: translate .55s var(--ease-smooth); }
+.home-row li.is-active ~ li { translate: var(--shift) 0; }
+.home-tile {
+  scroll-snap-align: start;
+  width: var(--tile); height: var(--tile);
+  display: grid; place-items: center;
+  border-radius: 8px;
+  background: linear-gradient(160deg, var(--t1, #2a6fd6), var(--t2, #12408f));
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .6);
+  color: #fff; text-decoration: none;
+  transform-origin: left bottom;
+  transition: scale .55s var(--ease-smooth), box-shadow .4s var(--ease-smooth), filter .4s;
+  position: relative; outline: none;
+  filter: saturate(.85) brightness(.92);
+}
+.home-tile svg { width: 40px; height: 40px; }
+.home-tile.is-active { scale: var(--grow); filter: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, .9), 0 22px 44px -16px rgba(0, 0, 0, .75); }
+/* Soft breathing halo on the selected tile (opacity only). */
+.home-tile::before {
+  content: ""; position: absolute; inset: -6px; border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 26px 4px rgba(120, 190, 255, .55);
+  opacity: 0; transition: opacity .4s;
+}
+.home-tile.is-active::before { opacity: 1; animation: tile-breathe 2.6s ease-in-out infinite alternate; }
+@keyframes tile-breathe { from { opacity: .45; } to { opacity: 1; } }
+.home-tile:focus-visible { box-shadow: var(--focus); }
+.home-caption { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; min-height: 2.4em; }
+.home-caption h2 { margin: 0; font: 600 clamp(1.4rem, 2.6vw, 2rem)/1.1 var(--font-display); }
+.home-caption p { margin: 0; color: var(--fg-2); }
+@media (max-width: 760px) { .home-menu { --tile: 84px; --grow: 1.33; } }
+@media (prefers-reduced-motion: reduce) {
+  .home-row li, .home-tile { transition: none !important; }
+  .home-tile.is-active::before { animation: none; }
+}
+
+/* ---------- Glass tiles + focus highlight ---------- */
+.pillar, .project, .cert, .contrib, .skill-group, .quality, .pipeline, .projects-more li, .about-facts, .timeline li {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  backdrop-filter: blur(10px);
+  border-radius: 8px !important;
+}
+.pillar, .project, .cert, .contrib, .projects-more li {
+  transition: scale .3s var(--tile-ease), box-shadow .25s, background-color .25s !important;
+}
+.pillar:hover, .project:hover, .cert:hover, .contrib:hover, .projects-more li:hover,
+.pillar:focus-within, .project:focus-within, .cert:focus-within, .contrib:focus-within, .projects-more li:focus-within {
+  scale: 1.025;
+  translate: none !important;
+  box-shadow: var(--focus) !important;
+  background: var(--surface-2) !important;
+  border-color: transparent !important;
+}
+.section.assistant { background: transparent !important; }
+.footer { background: rgba(2, 19, 56, .55); border-top-color: var(--line) !important; }
+
+.btn { border-radius: 999px !important; }
+.btn-primary { background: #fff !important; color: #04205a !important; box-shadow: 0 0 22px rgba(120, 190, 255, .45); }
+.btn-primary:hover { box-shadow: var(--focus); }
+.btn-ghost { border-color: rgba(255, 255, 255, .45) !important; }
+.chip { border-radius: 999px !important; }
+.chip.is-active { background: #fff !important; color: #04205a !important; border-color: #fff !important; }
+
+.section-title em { color: var(--cyan); }
+
+/* ---------- Skills library ---------- */
+/* Bento grid of glass cards, one per group, each tinted with its group colour (--t1/--t2). */
+.skill-groups {
+  display: grid !important; gap: 20px !important; border: 0 !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+}
+.skill-group {
+  grid-column: span 3;
+  display: flex !important; flex-direction: column; gap: 18px;
+  padding: 24px !important; border-radius: 16px !important;
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--t1) 22%, transparent), transparent 60%),
+    var(--surface) !important;
+  border: 1px solid color-mix(in srgb, var(--t1) 30%, var(--line)) !important;
+  position: relative; overflow: hidden; isolation: isolate;
+  transition: border-color .4s var(--ease-smooth), box-shadow .4s var(--ease-smooth);
+}
+.skill-group:nth-child(3) { grid-column: span 6; }
+.skill-group:nth-child(4), .skill-group:nth-child(5) { grid-column: span 3; }
+.skill-group::before { /* top accent line in the group colour */
+  content: ""; position: absolute; inset: 0 0 auto; height: 2px;
+  background: linear-gradient(90deg, var(--t1), transparent 80%);
+}
+.skill-group:hover { border-color: color-mix(in srgb, var(--t1) 70%, transparent) !important; box-shadow: 0 18px 50px -24px color-mix(in srgb, var(--t1) 80%, transparent); }
+.sg-head { display: flex; align-items: center; gap: 14px; }
+.sg-icon {
+  width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px;
+  background: linear-gradient(150deg, var(--t1), var(--t2)); color: #fff;
+  box-shadow: 0 8px 20px -8px var(--t1), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.sg-icon svg { width: 22px; height: 22px; }
+.skill-group h3 { margin: 0; font: 600 1.15rem var(--font-display); color: var(--fg); }
+.sg-count {
+  margin-left: auto; font: 500 .75rem var(--font-mono); color: var(--fg-2);
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .04);
+}
+.skill-group ul { list-style: none; margin: 0; padding: 0; display: flex !important; flex-wrap: wrap; gap: 10px; }
+.skill-group li.skill-chip {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 6px 14px 6px 6px !important; border-radius: 12px !important;
+  background: rgba(255, 255, 255, .045) !important; border: 1px solid var(--line) !important;
+  color: var(--fg) !important; font-size: .9rem !important; line-height: 1.2;
+  transition: translate .35s var(--ease-smooth), border-color .3s, background-color .3s, box-shadow .3s, opacity .5s var(--ease-smooth);
+  cursor: default;
+}
+.skill-chip .mono {
+  width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px;
+  font: 700 .7rem/1 var(--font-display); letter-spacing: -.01em; color: #fff;
+  background: linear-gradient(150deg, var(--t1), var(--t2));
+  transition: scale .35s var(--ease-smooth), rotate .35s var(--ease-smooth);
+}
+.skill-group li.skill-chip:hover {
+  translate: 0 -3px;
+  border-color: color-mix(in srgb, var(--t1) 75%, transparent) !important;
+  background: color-mix(in srgb, var(--t1) 14%, transparent) !important;
+  box-shadow: 0 10px 24px -12px var(--t1);
+}
+.skill-chip:hover .mono { scale: 1.12; rotate: -6deg; }
+/* Staggered entrance once the card is on screen (class added by console.js). */
+html.sk-anim .skill-group:not(.sk-in) li.skill-chip { opacity: 0; translate: 0 10px; }
+html.sk-anim .skill-group.sk-in li.skill-chip { transition-delay: calc(var(--i, 0) * 28ms), calc(var(--i, 0) * 28ms), 0s, 0s, 0s, calc(var(--i, 0) * 28ms); }
+html.sk-anim .skill-group.sk-in li.skill-chip:hover { transition-delay: 0s; }
+@media (max-width: 900px) { .skill-group, .skill-group:nth-child(n) { grid-column: span 6; } }
+@media (max-width: 600px) {
+  .skill-group { padding: 20px !important; gap: 14px; }
+  .skill-group li.skill-chip { font-size: .84rem !important; padding: 5px 12px 5px 5px !important; }
+  .skill-chip .mono { width: 24px; height: 24px; font-size: .62rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tile, .home-tile svg, .pillar, .project, .cert, .contrib, .skill-chip, .skill-chip .mono { transition: none !important; }
+  html.sk-anim .skill-group li.skill-chip { opacity: 1; translate: none; }
+}
+
+/* ---------- Home caption: one-shot fade (opacity + transform only) ---------- */
+.home-caption.is-in h2, .home-caption.is-in p { animation: cap-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+.home-caption.is-in p { animation-delay: .05s; }
+@keyframes cap-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Pointer spotlight (small surfaces; paint stays inside the tile) ---------- */
+.home-tile { position: relative; }
+.home-tile::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .16), transparent 60%);
+  opacity: 0; transition: opacity .25s;
+}
+.home-tile:hover::after { opacity: 1; }
+
+/* ---------- Responsive polish ---------- */
+@media (max-width: 600px) {
+  .home-caption h2 { font-size: 1.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-caption.is-in h2, .home-caption.is-in p { animation: none; }
+}
+
+/* ============================================================
+   Spacing: one 4/8px scale (ui-ux-pro-max: spacing-scale, whitespace-balance,
+   touch-spacing >= 8px, fixed-element-offset, breakpoints 1024 / 768 / 600).
+   ============================================================ */
+:root {
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
+  --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-14: 56px; --s-16: 64px;
+  --section-y: clamp(64px, 8vw, 112px);   /* was 88-150px: sections now 128-224px apart, not 176-300px */
+  --card-pad: var(--s-6);                  /* 24px desktop, 20px on phones */
+}
+@media (max-width: 600px) { :root { --card-pad: var(--s-5); } }
+
+/* Sections and headings */
+.section { padding-block: var(--section-y); }
+.section-head { margin-bottom: clamp(var(--s-8), 4vw, var(--s-14)); gap: var(--s-4) var(--s-10); }
+.section-lede { max-width: 60ch; }
+.hero { padding-block: clamp(96px, 12vw, 128px) clamp(var(--s-12), 6vw, var(--s-16)); }
+.home-menu { padding-block: var(--s-8) 0; }
+.home-row { gap: var(--s-4); }
+.home-caption { gap: var(--s-2) var(--s-4); }
+
+/* Cards: same inner padding everywhere */
+.pillar { padding: var(--s-8) var(--card-pad); gap: var(--s-4); }
+.project { padding: var(--s-8) var(--card-pad); }
+.cert { padding: var(--card-pad); gap: var(--s-3); }
+.quality, .pipeline { padding: var(--card-pad); }
+.contrib { padding-block: var(--s-6); }
+
+/* Grids and lists: gaps on the scale, never under 8px between tappable items */
+.cert-grid { gap: var(--s-4); }
+.cert-filters { gap: var(--s-2); }
+.pillar-tools { gap: var(--s-2); padding-top: var(--s-4); }
+.project-tags { gap: var(--s-2); }
+.hero-actions { gap: var(--s-3); }
+.badge-strip { gap: var(--s-2); }
+
+/* Footer: keep content clear of the fixed chat button */
+.footer { padding-block: var(--s-8); }
+@media (max-width: 768px) {
+  .footer { padding-bottom: calc(var(--s-8) + 72px); }
+  .pillar { padding-block: var(--s-6); }
+  .project { padding-block: var(--s-6); }
+}
+@media (max-width: 600px) {
+  .hero { padding-top: 104px; }
+  .home-row { gap: var(--s-3); }
+  .cert-grid { gap: var(--s-4); }
+}
+.project { gap: var(--s-6) var(--s-12); }
+.cert-actions { margin-top: auto; display: flex; align-items: center; gap: var(--s-4); flex-wrap: wrap; }
+.cert-actions .cert-link { margin-top: 0; }
+.cert-verify { font-size: .85rem; color: var(--fg-3); text-underline-offset: .2em; }
+.cert-verify:hover { color: #fff; }
+

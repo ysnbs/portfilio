@@ -195,9 +195,9 @@ window.PORTFOLIO = {
 
   // pillar: ai | genai | mlops | azure | data  ·  status: done | progress
   certifications: [
-    { title: "Building LLM Applications with Prompt Engineering", issuer: "NVIDIA DLI", date: "2026", pillar: "genai", status: "done", url: "" },
-    { title: "Fundamentals of Deep Learning", issuer: "NVIDIA DLI", date: "2026", pillar: "ai", status: "done", url: "" },
-    { title: "Applications of AI for Predictive Maintenance", issuer: "NVIDIA DLI", date: "Nov 2026", pillar: "ai", status: "done", url: "" },
+    { title: "Building LLM Applications with Prompt Engineering", issuer: "NVIDIA DLI", date: "Apr 2026", pillar: "genai", status: "done", url: "assets/certs/nvidia-building-llm-applications-prompt-engineering.pdf", verify: "https://learn.nvidia.com/certificates?id=gXyDk8NYTWeQtBbzZHryPQ" },
+    { title: "Fundamentals of Deep Learning", issuer: "NVIDIA DLI", date: "Oct 2026", pillar: "ai", status: "done", url: "assets/certs/nvidia-fundamentals-of-deep-learning.pdf", verify: "https://learn.nvidia.com/certificates?id=nQI7-tLARsixGMQV1AkyBQ" },
+    { title: "Applications of AI for Predictive Maintenance", issuer: "NVIDIA DLI", date: "Oct 2026", pillar: "ai", status: "done", url: "assets/certs/nvidia-ai-for-predictive-maintenance.pdf", verify: "https://learn.nvidia.com/certificates?id=P1kAX0yfT0CLp-AGvZNvbw" },
     { title: "MLOps Fundamentals (track)", issuer: "DataCamp", date: "Nov 2026", pillar: "mlops", status: "done",
       detail: "MLOps Concepts · Developing ML Models for Production · MLOps Deployment & Life Cycling",
       url: "https://www.datacamp.com/completed/statement-of-accomplishment/track/261db08ab9abf056cd5f3b740c7627b8d394039e" },
@@ -209,6 +209,8 @@ window.PORTFOLIO = {
     { title: "Developing Applications with LangChain", issuer: "DataCamp", date: "2026", pillar: "genai", status: "done", url: "" },
     { title: "Data Analysis with Power BI", issuer: "DataCamp", date: "2026", pillar: "data", status: "done", url: "" },
     { title: "Data Analyst in Python (track)", issuer: "DataCamp", date: "2026", pillar: "data", status: "done", url: "" },
+    { title: "Generative AI and LLMs: Architecture and Data Preparation", issuer: "Coursera · IBM", date: "Nov 2026", pillar: "genai", status: "done", url: "https://coursera.org/verify/31KB662SJN92" },
+    { title: "Gen AI Foundational Models for NLP & Language Understanding", issuer: "Coursera · IBM", date: "Nov 2026", pillar: "genai", status: "done", url: "https://coursera.org/verify/QS7PWGR2PNWP" },
     { title: "IBM RAG and Agentic AI Professional Certificate", issuer: "Coursera · IBM", date: "In progress", pillar: "genai", status: "progress", url: "" },
     { title: "Claude Fundamentals (track)", issuer: "DataCamp", date: "In progress", pillar: "genai", status: "progress", url: "" }
   ],

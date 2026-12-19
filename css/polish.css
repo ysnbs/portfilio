@@ -1,0 +1,44 @@
+/* Spacing polish: inner padding for boxes, tables, labels and chips. Loaded last.
+   console.css turned several edge-to-edge lists into bordered glass boxes but kept
+   their 0px inline padding, so text touched the border. Inset them on the 4/8px scale. */
+
+/* About facts (dl "table"): rows were 16px 0 inside a bordered box */
+.about-facts div { padding: var(--s-4) var(--card-pad); }
+.about-facts div:last-child { border-bottom: 0; }
+@media (max-width: 600px) { .about-facts div { grid-template-columns: 96px 1fr; gap: var(--s-3); } }
+
+/* More projects rows: each li is a box; link padding was 22px 6px */
+.projects-more { border-top: 0; display: grid; gap: var(--s-3); }
+.projects-more li a,
+.projects-more li a:hover { padding: var(--s-5) var(--card-pad); border-bottom: 0; }
+
+/* Contributions: boxes had 24px 0 */
+.contrib-list { border-top: 0; gap: var(--s-3); }
+.contrib { padding: var(--card-pad); }
+
+/* Timeline cards: padding was 36px 20px 0 0, dot sat on the corner */
+.timeline { gap: var(--s-3); padding-bottom: var(--s-3); }
+.timeline::before, .timeline .tl-progress { top: 25px; }
+.timeline li { padding: var(--s-10) var(--s-4) var(--s-4); }
+.timeline li::before { top: 18px; left: var(--s-4); }
+
+/* Chips, tags, badges, kbd */
+.project-tags li { padding: 4px 10px; }
+.pillar-tools span { padding: 4px 10px; }
+
+/* CI log box: long lines were clipped at the right edge on phones */
+.project-art { overflow-x: auto; scrollbar-width: thin; }
+
+/* Pipeline SVG footer label ran past the right edge of the box */
+.p-zone-label { font-size: 11px !important; }
+
+/* More-projects columns: the nowrap tag column squeezed the summary on tablets */
+/* fixed fr columns so the summary column lines up across rows */
+.projects-more li a { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); }
+.projects-more .pm-tags { text-align: right; }
+@media (max-width: 1024px) { .projects-more .pm-tags { text-align: left; } }
+@media (max-width: 1024px) and (min-width: 701px) {
+  .projects-more li a { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); row-gap: var(--s-2); }
+  .projects-more .pm-tags { grid-column: 2; }
+}
+@media (max-width: 700px) { .projects-more li a { grid-template-columns: 1fr; gap: 6px; } }
