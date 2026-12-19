@@ -4,16 +4,16 @@
    2. Tilt: cards and home tiles tilt toward the pointer in 3D and lag a beat behind it,
       then ease back to rest (holo-style followers). Uses the individual `rotate` property,
       so it never fights GSAP, which owns `transform`.
-   3. Magnet: skill chips lean slightly toward the pointer.
+   3. Magnet: skill category tabs lean slightly toward the pointer.
    Every write happens in one rAF after all reads. The rAF loop stops once everything settles. */
 (function () {
   "use strict";
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const LIGHT_SEL = ".skill-group, .cert, .pillar, .project";
+  const LIGHT_SEL = ".lu-board, .cert, .pillar, .project";
   const RADIUS = 255;
-  const TILT = { ".home-tile": 8, ".cert": 6, ".pillar": 5, ".skill-group": 3.5 };
+  const TILT = { ".home-tile": 8, ".cert": 6, ".pillar": 5 };
   const TILT_SEL = Object.keys(TILT).join(", ");
   const FOLLOW = 0.14; // share of the remaining gap closed per frame
 
@@ -116,7 +116,7 @@
     if (t !== hovered) { if (hovered) releaseTilt(hovered); hovered = t; }
     if (t) setTilt(t, e);
 
-    const c = e.target.closest ? e.target.closest(".skill-chip") : null;
+    const c = e.target.closest ? e.target.closest(".lu-tab") : null;
     if (c !== chip) {
       if (chip) { chip.style.removeProperty("--cx"); chip.style.removeProperty("--cy"); }
       chip = c;

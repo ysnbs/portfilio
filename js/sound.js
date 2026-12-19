@@ -81,7 +81,7 @@
     }
   }
 
-  const MOVE_SEL = ".home-tile, .skill-chip, .nav a, .filter, .project, .card";
+  const MOVE_SEL = ".home-tile, .lu-tab, .lu-row, .nav a, .filter, .project, .card";
   const SELECT_SEL = "a, button, .home-tile, [role='button']";
 
   function onHover(e) {

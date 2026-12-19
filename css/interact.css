@@ -1,7 +1,7 @@
 /* Pointer interactions driven by js/interact.js. Decorative only: hidden for touch and forced colours. */
 
-.skill-group, .cert, .pillar, .project { position: relative; --glow: #8ec5ff; }
-.skill-group { --glow: var(--t1); }
+.lu-board, .cert, .pillar, .project { position: relative; --glow: #8ec5ff; }
+.lu-board { --glow: var(--t1); }
 
 /* Flashlight: soft surface glow plus a 1px rim lit only near the pointer. */
 .fl {
@@ -23,13 +23,10 @@
 .is-lit > .fl { opacity: 1; }
 
 /* Tilted surfaces: keep the back face hidden and edges crisp. */
-.home-tile, .cert, .pillar, .skill-group { backface-visibility: hidden; }
+.home-tile, .cert, .pillar { backface-visibility: hidden; }
 
-/* Magnetic chips: lean toward the pointer while hovered (values from JS, -1..1). */
-.skill-group li.skill-chip:hover {
-  translate: calc(var(--cx, 0) * 4px) calc(var(--cy, 0) * 3px - 3px);
-  transition-duration: .18s, .3s, .3s, .3s, .5s;
-}
+/* Magnetic category tabs: lean toward the pointer while hovered (values from JS, -1..1). */
+.lu-tab:hover:not([aria-selected="true"]) { translate: calc(4px + var(--cx, 0) * 4px) calc(var(--cy, 0) * 2px); }
 
 @media (forced-colors: active), (hover: none) { .fl { display: none; } }
 @media (prefers-reduced-motion: reduce) { .fl { transition: none; } }

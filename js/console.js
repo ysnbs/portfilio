@@ -31,25 +31,97 @@
       { y: 0.84, amp: 0.05, len: 1.5, speed: -0.00011, width: 0.12, alpha: 0.05, rgb: "255,120,200" }, // pink
     ];
 
-    // Pointer-following colour: a soft glow that eases toward the pointer and cycles hue,
-    // plus a short trail of coloured sparks. Positions are recorded on pointermove and drawn in the rAF loop.
+    // Pointer-following colour: a soft PS-blue glow that eases toward the pointer, plus a
+    // "snake" of linked segments in the controller face-button colours chasing the pointer.
+    // Positions are recorded on pointermove and drawn in the rAF loop.
     const ptr = { x: 0.5, y: 0.4, tx: 0.5, ty: 0.4, on: false };
-    const sparks = [];
-    let lastSpark = 0;
     addEventListener("pointermove", (e) => {
       ptr.tx = e.clientX / innerWidth; ptr.ty = e.clientY / innerHeight; ptr.on = true;
-      const now = performance.now();
-      if (!reduce && now - lastSpark > 16 && sparks.length < 140) {
-        lastSpark = now;
-        sparks.push({ x: ptr.tx, y: ptr.ty, vx: (Math.random() - 0.5) * 0.0006, vy: (Math.random() - 0.5) * 0.0006 - 0.0003,
-          r: Math.random() * 4 + 3, life: 1, hue: (now / 12 + Math.random() * 120) % 360 });
-      }
     }, { passive: true });
     document.addEventListener("pointerleave", () => { ptr.on = false; });
+    // Face-button colours: triangle teal, circle red, cross blue, square pink.
+    const PS = [[64, 226, 190], [255, 92, 110], [110, 160, 255], [240, 130, 220]];
+    const SEGS = 40;
+    const snake = Array.from({ length: SEGS }, () => ({ x: -100, y: -100 }));
+    let snakeAlpha = 0, snakeLive = false;
     const motes = Array.from({ length: 46 }, () => ({
       x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.4,
       s: Math.random() * 0.00004 + 0.00001, a: Math.random() * 0.5 + 0.2,
     }));
+
+    // Flux trail: a follow-the-leader spine chases the pointer, and four light strands in the
+    // face-button colours braid along it, gathered at the head and fanning out toward the tail,
+    // while small motes drift off the stream.
+    const motesFlux = [];
+    function strokeStrand(off, amp, phase, rgb, width, alpha) {
+      // Offset each spine point sideways, then draw one smooth curve through the midpoints.
+      const pts = [];
+      for (let i = 0; i < SEGS; i++) {
+        const a = snake[Math.max(0, i - 1)], b = snake[Math.min(SEGS - 1, i + 1)];
+        let nx = -(b.y - a.y), ny = b.x - a.x;
+        const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+        const k = i / (SEGS - 1);
+        const o = Math.sin(off - i * 0.32 + phase) * amp * Math.pow(k, 0.7);
+        pts.push([snake[i].x + nx * o, snake[i].y + ny * o]);
+      }
+      const head = pts[0], tail = pts[SEGS - 1];
+      const g = ctx.createLinearGradient(head[0], head[1], tail[0], tail[1]);
+      g.addColorStop(0, `rgba(${rgb},${alpha})`);
+      g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(head[0], head[1]);
+      for (let i = 1; i < SEGS - 1; i++) {
+        const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+        ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+      }
+      ctx.stroke();
+    }
+    function drawSnake(t) {
+      const hx = ptr.tx * w, hy = ptr.ty * h;
+      if (!snakeLive && ptr.on) { snake.forEach((p) => { p.x = hx; p.y = hy; }); snakeLive = true; }
+      if (!snakeLive) return;
+      snakeAlpha += ((ptr.on ? 1 : 0) - snakeAlpha) * 0.08;
+      if (snakeAlpha < 0.01 && !ptr.on) { snakeLive = false; motesFlux.length = 0; return; }
+      const head = snake[0];
+      head.x += (hx - head.x) * 0.3; head.y += (hy - head.y) * 0.3;
+      const gap = 12 * dpr;
+      for (let i = 1; i < SEGS; i++) {
+        const a = snake[i - 1], b = snake[i];
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+        if (d > gap) { b.x = a.x + (dx / d) * gap; b.y = a.y + (dy / d) * gap; }
+        else { b.x += (a.x - b.x) * 0.06; b.y += (a.y - b.y) * 0.06; } // tail gathers in when still
+      }
+      const flow = t / 180;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      // Wide soft glow under the strands.
+      strokeStrand(flow, 0, 0, "90,150,255", 22 * dpr, 0.12 * snakeAlpha);
+      PS.forEach((c, j) => {
+        strokeStrand(flow, 16 * dpr, j * (Math.PI / 2), c.join(","), 2.6 * dpr, 0.9 * snakeAlpha);
+      });
+      // Motes shed from random points of the stream.
+      if (ptr.on && motesFlux.length < 70 && Math.random() < 0.6) {
+        const i = 4 + Math.floor(Math.random() * (SEGS - 5));
+        const c = PS[Math.floor(Math.random() * 4)];
+        motesFlux.push({ x: snake[i].x, y: snake[i].y, vx: (Math.random() - 0.5) * 0.6 * dpr, vy: (Math.random() - 0.5) * 0.6 * dpr - 0.2 * dpr, life: 1, rgb: c.join(",") });
+      }
+      for (let i = motesFlux.length - 1; i >= 0; i--) {
+        const m = motesFlux[i];
+        m.x += m.vx; m.y += m.vy; m.life -= 0.02;
+        if (m.life <= 0) { motesFlux.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(${m.rgb},${m.life * 0.7 * snakeAlpha})`;
+        ctx.beginPath(); ctx.arc(m.x, m.y, (1 + m.life * 1.8) * dpr, 0, Math.PI * 2); ctx.fill();
+      }
+      // Bright core at the head.
+      const hg = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, 30 * dpr);
+      hg.addColorStop(0, `rgba(200,225,255,${0.6 * snakeAlpha})`);
+      hg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = hg;
+      ctx.fillRect(head.x - 30 * dpr, head.y - 30 * dpr, 60 * dpr, 60 * dpr);
+      ctx.globalCompositeOperation = "source-over";
+    }
 
     function frame(t) {
       ctx.clearRect(0, 0, w, h);
@@ -76,28 +148,17 @@
         ctx.closePath();
         ctx.fill();
       }
-      // Pointer glow: eased follow, hue cycling through blue, violet, pink and teal.
+      // Pointer glow: eased follow, hue drifting between PS blue and cyan.
       ptr.x += (ptr.tx - ptr.x) * 0.06; ptr.y += (ptr.ty - ptr.y) * 0.06;
-      const hue = (250 + Math.sin(t / 2200) * 110 + 360) % 360; // violet -> pink -> teal -> cyan
+      const hue = 215 + Math.sin(t / 2600) * 18;
       const gx = ptr.x * w, gy = ptr.y * h, gr = Math.max(w, h) * 0.26;
       const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
-      glow.addColorStop(0, `hsla(${hue},95%,62%,${ptr.on ? 0.34 : 0.14})`);
-      glow.addColorStop(0.45, `hsla(${(hue + 60) % 360},90%,58%,${ptr.on ? 0.14 : 0.06})`);
+      glow.addColorStop(0, `hsla(${hue},95%,60%,${ptr.on ? 0.26 : 0.12})`);
+      glow.addColorStop(0.5, `hsla(${hue + 20},90%,55%,${ptr.on ? 0.1 : 0.05})`);
       glow.addColorStop(1, "hsla(0,0%,0%,0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
-      // Sparks: additive blending so overlapping colours brighten.
-      ctx.globalCompositeOperation = "lighter";
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const sp = sparks[i];
-        sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.012;
-        if (sp.life <= 0) { sparks.splice(i, 1); continue; }
-        ctx.fillStyle = `hsla(${sp.hue},100%,65%,${sp.life * 0.8})`;
-        ctx.beginPath();
-        ctx.arc(sp.x * w, sp.y * h, sp.r * dpr * (0.4 + sp.life * 0.6), 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalCompositeOperation = "source-over";
+      if (!reduce) drawSnake(t);
       for (const m of motes) {
         if (!reduce) { m.y -= m.s * 16; if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); } }
         ctx.fillStyle = `rgba(200,230,255,${m.a * (0.6 + 0.4 * Math.sin(t / 900 + m.x * 9))})`;
@@ -223,39 +284,95 @@
     data: '<ellipse cx="12" cy="6" rx="7" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6" fill="none" stroke="currentColor" stroke-width="1.8"/>',
     software: '<path d="M8.5 8L4.5 12l4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
   };
+  // Lineup board, broadcast style: categories stacked on the left; picking one sends its
+  // skills onto the board as numbered rows, each wiped in by a sweeping colour stripe.
   function skillsLibrary() {
-    const groups = document.querySelectorAll("#skill-groups .skill-group");
-    groups.forEach((g, gi) => {
-      const [t1, t2] = GROUP_COLORS[gi % GROUP_COLORS.length];
-      g.style.setProperty("--t1", t1);
-      g.style.setProperty("--t2", t2);
-      const items = g.querySelectorAll("li");
-      const h3 = g.querySelector("h3");
-      if (h3) {
-        const icon = GROUP_ICONS[h3.textContent.trim().toLowerCase()] || GROUP_ICONS.software;
-        const head = document.createElement("div");
-        head.className = "sg-head";
-        head.innerHTML = `<span class="sg-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${icon}</svg></span>`;
-        h3.replaceWith(head);
-        head.append(h3);
-        head.insertAdjacentHTML("beforeend", `<span class="sg-count">${items.length} skills</span>`);
-      }
-      items.forEach((li, k) => {
-        const name = li.textContent;
-        li.className = "skill-chip";
-        li.style.setProperty("--i", k);
-        li.innerHTML = `<span class="mono" aria-hidden="true">${esc(mono(name))}</span><span class="name">${esc(name)}</span>`;
+    const host = $("#skill-groups");
+    const data = (window.PORTFOLIO && window.PORTFOLIO.skills) || [];
+    if (!host || !data.length) return;
+    const icon = (name) => GROUP_ICONS[name.trim().toLowerCase()] || GROUP_ICONS.software;
+    const colors = (i) => GROUP_COLORS[i % GROUP_COLORS.length];
+    host.classList.add("lineup");
+    host.innerHTML = `
+      <div class="lu-tabs" role="tablist" aria-label="Skill categories" aria-orientation="vertical">${data.map((g, i) => `
+        <button class="lu-tab" type="button" role="tab" id="lu-tab-${i}" aria-controls="lu-panel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"
+          style="--t1:${colors(i)[0]};--t2:${colors(i)[1]}">
+          <span class="sg-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${icon(g.group)}</svg></span>
+          <span class="lu-tab-name">${esc(g.group)}</span>
+          <span class="lu-tab-count">${g.items.length}</span>
+        </button>`).join("")}
+      </div>
+      <div class="lu-board" id="lu-panel" role="tabpanel" aria-labelledby="lu-tab-0"></div>`;
+    const tabs = [...host.querySelectorAll(".lu-tab")];
+    const board = host.querySelector(".lu-board");
+    let current = -1, timer = 0;
+
+    const render = (i) => {
+      const g = data[i];
+      const [t1, t2] = colors(i);
+      board.style.setProperty("--t1", t1);
+      board.style.setProperty("--t2", t2);
+      board.setAttribute("aria-labelledby", `lu-tab-${i}`);
+      board.innerHTML = `
+        <div class="lu-head">
+          <span class="lu-bar" aria-hidden="true"></span>
+          <span class="sg-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${icon(g.group)}</svg></span>
+          <div class="lu-title"><span class="lu-kicker">Starting lineup</span><h3>${esc(g.group)}</h3></div>
+          <span class="lu-big" aria-hidden="true">${String(g.items.length).padStart(2, "0")}</span>
+        </div>
+        <ol class="lu-list" style="--rows:${Math.ceil(g.items.length / 2)}">${g.items.map((name, k) => `
+          <li class="lu-row" style="--i:${k}">
+            <span class="lu-num" aria-hidden="true">${String(k + 1).padStart(2, "0")}</span>
+            <span class="mono" aria-hidden="true">${esc(mono(name))}</span>
+            <span class="name">${esc(name)}</span>
+          </li>`).join("")}
+        </ol>`;
+    };
+
+    const select = (i, focus) => {
+      i = (i + tabs.length) % tabs.length;
+      if (focus) tabs[i].focus();
+      if (i === current) return;
+      tabs.forEach((t, k) => {
+        t.setAttribute("aria-selected", String(k === i));
+        t.tabIndex = k === i ? 0 : -1;
+      });
+      const first = current === -1;
+      current = i;
+      clearTimeout(timer);
+      if (first || reduce) { render(i); board.classList.add("is-play"); return; }
+      // Old lineup leaves quickly, then the new one walks out.
+      board.classList.add("is-out");
+      timer = setTimeout(() => {
+        render(i);
+        board.classList.remove("is-out", "is-play");
+        void board.offsetWidth; // restart the entrance animations
+        board.classList.add("is-play");
+      }, 220);
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(i));
+      t.addEventListener("keydown", (e) => {
+        const k = e.key;
+        if (k === "ArrowDown" || k === "ArrowRight") { e.preventDefault(); select(current + 1, true); }
+        if (k === "ArrowUp" || k === "ArrowLeft") { e.preventDefault(); select(current - 1, true); }
+        if (k === "Home") { e.preventDefault(); select(0, true); }
+        if (k === "End") { e.preventDefault(); select(tabs.length - 1, true); }
       });
     });
-    // Chips cascade in the first time each card scrolls into view.
-    if (reduce || !("IntersectionObserver" in window)) return;
-    document.documentElement.classList.add("sk-anim");
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add("sk-in");
-      io.unobserve(e.target);
-    }), { threshold: 0.2 });
-    groups.forEach((g) => io.observe(g));
+
+    render(0);
+    current = 0;
+    // The first lineup plays when the board scrolls into view.
+    if (reduce || !("IntersectionObserver" in window)) { board.classList.add("is-play"); return; }
+    document.documentElement.classList.add("lu-anim");
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      board.classList.add("is-play");
+      io.disconnect();
+    }, { threshold: 0.25 });
+    io.observe(board);
   }
 
   // ---------------- Pointer spotlight ----------------

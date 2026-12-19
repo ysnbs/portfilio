@@ -129,79 +129,126 @@ body {
 
 .section-title em { color: var(--cyan); }
 
-/* ---------- Skills library ---------- */
-/* Bento grid of glass cards, one per group, each tinted with its group colour (--t1/--t2). */
-.skill-groups {
+/* ---------- Skills: broadcast-style lineup board ---------- */
+.skill-groups.lineup {
   display: grid !important; gap: 20px !important; border: 0 !important;
-  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) !important; align-items: start;
 }
-.skill-group {
-  grid-column: span 3;
-  display: flex !important; flex-direction: column; gap: 18px;
-  padding: 24px !important; border-radius: 16px !important;
-  background:
-    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--t1) 22%, transparent), transparent 60%),
-    var(--surface) !important;
-  border: 1px solid color-mix(in srgb, var(--t1) 30%, var(--line)) !important;
+.lu-tabs { display: flex; flex-direction: column; gap: 10px; }
+.lu-tab {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  padding: 12px 16px 12px 12px; border-radius: 14px; cursor: pointer;
+  font: 600 1rem var(--font-display); color: var(--fg-2);
+  background: var(--surface); border: 1px solid var(--line);
   position: relative; overflow: hidden; isolation: isolate;
-  transition: border-color .4s var(--ease-smooth), box-shadow .4s var(--ease-smooth);
+  transition: color .3s, border-color .3s, translate .35s var(--ease-smooth), box-shadow .35s var(--ease-smooth);
 }
-.skill-group:nth-child(3) { grid-column: span 6; }
-.skill-group:nth-child(4), .skill-group:nth-child(5) { grid-column: span 3; }
-.skill-group::before { /* top accent line in the group colour */
-  content: ""; position: absolute; inset: 0 0 auto; height: 2px;
-  background: linear-gradient(90deg, var(--t1), transparent 80%);
+.lu-tab::before { /* team colour fill that slides in when selected */
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(100deg, var(--t1), var(--t2));
+  transform: translateX(-101%); transition: transform .45s var(--ease-smooth);
 }
-.skill-group:hover { border-color: color-mix(in srgb, var(--t1) 70%, transparent) !important; box-shadow: 0 18px 50px -24px color-mix(in srgb, var(--t1) 80%, transparent); }
-.sg-head { display: flex; align-items: center; gap: 14px; }
 .sg-icon {
   width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px;
   background: linear-gradient(150deg, var(--t1), var(--t2)); color: #fff;
   box-shadow: 0 8px 20px -8px var(--t1), inset 0 1px 0 rgba(255, 255, 255, .25);
 }
 .sg-icon svg { width: 22px; height: 22px; }
-.skill-group h3 { margin: 0; font: 600 1.15rem var(--font-display); color: var(--fg); }
-.sg-count {
-  margin-left: auto; font: 500 .75rem var(--font-mono); color: var(--fg-2);
-  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line);
-  background: rgba(255, 255, 255, .04);
+.lu-tab .sg-icon { width: 38px; height: 38px; border-radius: 10px; }
+.lu-tab .sg-icon svg { width: 20px; height: 20px; }
+.lu-tab-count { margin-left: auto; font: 500 .78rem var(--font-mono); color: var(--fg-3); transition: color .3s; }
+.lu-tab:hover { color: var(--fg); translate: 4px 0; border-color: color-mix(in srgb, var(--t1) 60%, transparent); }
+.lu-tab[aria-selected="true"] { color: #fff; border-color: transparent; translate: 8px 0; box-shadow: 0 14px 30px -14px var(--t1); }
+.lu-tab[aria-selected="true"]::before { transform: none; }
+.lu-tab[aria-selected="true"] .sg-icon { background: rgba(255, 255, 255, .18); box-shadow: none; }
+.lu-tab[aria-selected="true"] .lu-tab-count { color: rgba(255, 255, 255, .85); }
+.lu-tab:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.lu-board {
+  position: relative; overflow: hidden; isolation: isolate; min-height: 420px;
+  padding: 24px; border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--t1) 40%, var(--line));
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, .022) 0 16px, transparent 16px 32px),
+    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--t1) 28%, transparent), transparent 60%),
+    var(--surface);
+  transition: border-color .4s;
 }
-.skill-group ul { list-style: none; margin: 0; padding: 0; display: flex !important; flex-wrap: wrap; gap: 10px; }
-.skill-group li.skill-chip {
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 6px 14px 6px 6px !important; border-radius: 12px !important;
-  background: rgba(255, 255, 255, .045) !important; border: 1px solid var(--line) !important;
-  color: var(--fg) !important; font-size: .9rem !important; line-height: 1.2;
-  transition: translate .35s var(--ease-smooth), border-color .3s, background-color .3s, box-shadow .3s, opacity .5s var(--ease-smooth);
-  cursor: default;
+.lu-head { display: flex; align-items: center; gap: 14px; padding-bottom: 18px; margin-bottom: 18px; position: relative; }
+.lu-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--t1), var(--t2) 60%, transparent); transform-origin: left; }
+.lu-title { display: grid; gap: 2px; }
+.lu-kicker { font: 500 .72rem var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--t1) 70%, white); }
+.lu-board h3 { margin: 0; font: 700 clamp(1.4rem, 2.4vw, 1.9rem)/1.1 var(--font-display); color: var(--fg); }
+.lu-big {
+  margin-left: auto; font: 700 clamp(3rem, 6vw, 4.6rem)/.8 var(--font-display); letter-spacing: -.04em;
+  color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--t1) 70%, transparent);
 }
-.skill-chip .mono {
-  width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px;
-  font: 700 .7rem/1 var(--font-display); letter-spacing: -.01em; color: #fff;
-  background: linear-gradient(150deg, var(--t1), var(--t2));
-  transition: scale .35s var(--ease-smooth), rotate .35s var(--ease-smooth);
+.lu-list {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 10px 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column;
 }
-.skill-group li.skill-chip:hover {
-  translate: 0 -3px;
-  border-color: color-mix(in srgb, var(--t1) 75%, transparent) !important;
-  background: color-mix(in srgb, var(--t1) 14%, transparent) !important;
-  box-shadow: 0 10px 24px -12px var(--t1);
+.lu-row {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px 10px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, .045); border: 1px solid var(--line);
+  transition: border-color .3s, background-color .3s;
 }
-.skill-chip:hover .mono { scale: 1.12; rotate: -6deg; }
-/* Staggered entrance once the card is on screen (class added by console.js). */
-html.sk-anim .skill-group:not(.sk-in) li.skill-chip { opacity: 0; translate: 0 10px; }
-html.sk-anim .skill-group.sk-in li.skill-chip { transition-delay: calc(var(--i, 0) * 28ms), calc(var(--i, 0) * 28ms), 0s, 0s, 0s, calc(var(--i, 0) * 28ms); }
-html.sk-anim .skill-group.sk-in li.skill-chip:hover { transition-delay: 0s; }
-@media (max-width: 900px) { .skill-group, .skill-group:nth-child(n) { grid-column: span 6; } }
+.lu-row:hover { border-color: color-mix(in srgb, var(--t1) 70%, transparent); background: color-mix(in srgb, var(--t1) 14%, transparent); }
+.lu-row::before { /* the colour stripe that wipes across as the row enters */
+  content: ""; position: absolute; inset: 0 -20%; z-index: 2; pointer-events: none;
+  background: linear-gradient(100deg, var(--t1), var(--t2));
+  transform: translateX(-110%) skewX(-18deg);
+}
+.lu-num { font: 700 1.05rem var(--font-mono); color: color-mix(in srgb, var(--t1) 75%, white); min-width: 2ch; }
+.lu-row .mono {
+  width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 8px;
+  font: 700 .68rem/1 var(--font-display); color: #fff; background: linear-gradient(150deg, var(--t1), var(--t2));
+}
+.lu-row .name { font-weight: 600; color: var(--fg); }
+
+/* Entrance: bar draws, title slides, then each row is wiped in by its stripe. */
+html.lu-anim .lu-board:not(.is-play) .lu-row,
+html.lu-anim .lu-board:not(.is-play) .lu-title,
+html.lu-anim .lu-board:not(.is-play) .lu-big { opacity: 0; }
+html.lu-anim .lu-board:not(.is-play) .lu-bar { transform: scaleX(0); }
+.lu-board.is-play .lu-bar { animation: lu-bar .6s var(--ease-smooth) both; }
+.lu-board.is-play .lu-title { animation: lu-slide .55s var(--ease-smooth) .08s both; }
+.lu-board.is-play .lu-big { animation: lu-pop .6s var(--ease-smooth) .15s both; }
+.lu-board.is-play .lu-row { animation: lu-row .6s var(--ease-smooth) both; animation-delay: calc(.18s + var(--i) * 60ms); }
+.lu-board.is-play .lu-row::before { animation: lu-wipe .75s cubic-bezier(.65, 0, .35, 1) both; animation-delay: calc(.12s + var(--i) * 60ms); }
+.lu-board.is-out .lu-row, .lu-board.is-out .lu-title, .lu-board.is-out .lu-big {
+  opacity: 0; translate: -24px 0; transition: opacity .2s, translate .2s;
+}
+@keyframes lu-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes lu-slide { from { opacity: 0; translate: -30px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes lu-pop { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+@keyframes lu-row {
+  0% { opacity: 0; translate: 48px 0; clip-path: inset(0 0 0 100%); }
+  1% { opacity: 1; }
+  100% { opacity: 1; translate: 0 0; clip-path: inset(0 0 0 0); }
+}
+@keyframes lu-wipe {
+  0% { transform: translateX(-110%) skewX(-18deg); }
+  45% { transform: translateX(0) skewX(-18deg); }
+  100% { transform: translateX(115%) skewX(-18deg); }
+}
+
+@media (max-width: 900px) {
+  .skill-groups.lineup { grid-template-columns: 1fr !important; }
+  .lu-tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 4px 2px 8px; }
+  .lu-tabs::-webkit-scrollbar { display: none; }
+  .lu-tab { width: auto; flex: none; }
+  .lu-tab:hover, .lu-tab[aria-selected="true"] { translate: 0 -2px; }
+}
 @media (max-width: 600px) {
-  .skill-group { padding: 20px !important; gap: 14px; }
-  .skill-group li.skill-chip { font-size: .84rem !important; padding: 5px 12px 5px 5px !important; }
-  .skill-chip .mono { width: 24px; height: 24px; font-size: .62rem; }
+  .lu-board { padding: 18px; min-height: 0; }
+  .lu-list { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+  .lu-tab-name { white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-tile, .home-tile svg, .pillar, .project, .cert, .contrib, .skill-chip, .skill-chip .mono { transition: none !important; }
-  html.sk-anim .skill-group li.skill-chip { opacity: 1; translate: none; }
+  .home-tile, .home-tile svg, .pillar, .project, .cert, .contrib, .lu-tab, .lu-tab::before { transition: none !important; }
+  .lu-board .lu-row, .lu-board .lu-row::before, .lu-board .lu-bar, .lu-board .lu-title, .lu-board .lu-big { animation: none !important; }
 }
 
 /* ---------- Home caption: one-shot fade (opacity + transform only) ---------- */
