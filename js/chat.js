@@ -183,7 +183,7 @@
     launcher.addEventListener("click", open);
     document.getElementById("chat-close").addEventListener("click", close);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) close(); });
-    document.querySelectorAll("[data-open-chat]").forEach((b) => b.addEventListener("click", open));
+    document.querySelectorAll("[data-open-chat]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); open(); }));
     form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
     document.getElementById("chat-suggest").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (b) { open(); ask(b.textContent); }

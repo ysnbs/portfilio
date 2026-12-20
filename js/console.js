@@ -375,6 +375,91 @@
     io.observe(board);
   }
 
+  // Certificates get the same lineup treatment: filter chips become a vertical team list,
+  // the grid sits on a board, and each visible card is wiped in by a colour stripe.
+  const PILLAR_COLORS = {
+    all:   ["oklch(0.72 0.12 245)", "oklch(0.48 0.13 255)"],
+    genai: GROUP_COLORS[0], ai: ["oklch(0.68 0.14 268)", "oklch(0.46 0.14 270)"],
+    mlops: GROUP_COLORS[2], azure: ["oklch(0.72 0.13 238)", "oklch(0.50 0.13 245)"], data: GROUP_COLORS[3]
+  };
+  function certBoard() {
+    const filters = $(".cert-filters"), grid = $("#cert-grid");
+    if (!filters || !grid) return;
+    const wrap = document.createElement("div");
+    wrap.className = "cert-lineup";
+    const board = document.createElement("div");
+    board.className = "lu-board cert-board";
+    board.innerHTML = `<div class="lu-head">
+        <span class="lu-bar" aria-hidden="true"></span>
+        <div class="lu-title"><span class="lu-kicker">Certified squad</span><h3></h3></div>
+        <span class="lu-big" aria-hidden="true"></span>
+      </div>`;
+    grid.before(wrap);
+    wrap.append(filters, board);
+    board.append(grid);
+    filters.setAttribute("aria-orientation", "vertical");
+
+    const cards = [...grid.querySelectorAll(".cert")];
+    cards.forEach((c) => {
+      const [t1, t2] = PILLAR_COLORS[c.dataset.pillar] || PILLAR_COLORS.all;
+      c.style.setProperty("--t1", t1); c.style.setProperty("--t2", t2);
+    });
+    const chips = [...filters.querySelectorAll(".chip")];
+    chips.forEach((b) => {
+      const f = b.dataset.filter;
+      const [t1, t2] = PILLAR_COLORS[f] || PILLAR_COLORS.all;
+      b.style.setProperty("--t1", t1); b.style.setProperty("--t2", t2);
+      const n = f === "all" ? cards.length : cards.filter((c) => c.dataset.pillar === f).length;
+      b.innerHTML = `<span class="lu-tab-name">${esc(b.textContent.trim())}</span><span class="lu-tab-count">${n}</span>`;
+    });
+
+    const play = (animate) => {
+      const active = filters.querySelector(".chip.is-active") || chips[0];
+      const [t1, t2] = PILLAR_COLORS[active.dataset.filter] || PILLAR_COLORS.all;
+      board.style.setProperty("--t1", t1); board.style.setProperty("--t2", t2);
+      board.querySelector("h3").textContent = active.dataset.filter === "all" ? "All certifications" : active.querySelector(".lu-tab-name").textContent;
+      const visible = cards.filter((c) => !c.classList.contains("is-hidden"));
+      board.querySelector(".lu-big").textContent = String(visible.length).padStart(2, "0");
+      visible.forEach((c, i) => c.style.setProperty("--i", i));
+      if (!animate) return;
+      board.classList.remove("is-play");
+      void board.offsetWidth; // restart the entrance animations
+      board.classList.add("is-play");
+    };
+    // main.js toggles .is-hidden in its own click handler (registered first), then we replay.
+    chips.forEach((b) => b.addEventListener("click", () => play(!reduce)));
+    play(false);
+    if (reduce || !("IntersectionObserver" in window)) { board.classList.add("is-play"); return; }
+    document.documentElement.classList.add("lu-anim");
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      board.classList.add("is-play");
+      io.disconnect();
+    }, { threshold: 0.15 });
+    io.observe(board);
+  }
+
+  // Learning path: a runner light travels the line; each milestone "unlocks" (dot pop and ring
+  // burst, like a trophy) as the runner reaches it, then its card rises in. CSS does the motion;
+  // this only sets the timing variables and starts it once the path is on screen.
+  function learningPath() {
+    const tl = $("#timeline");
+    if (!tl) return;
+    const items = [...tl.querySelectorAll("li")];
+    if (!items.length) return;
+    tl.style.setProperty("--n", items.length);
+    items.forEach((li, i) => li.style.setProperty("--i", i));
+    tl.insertAdjacentHTML("afterbegin", '<span class="tl-runner" aria-hidden="true"></span>');
+    if (reduce || !("IntersectionObserver" in window)) { tl.classList.add("is-play", "is-static"); return; }
+    document.documentElement.classList.add("tl-anim");
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      tl.classList.add("is-play");
+      io.disconnect();
+    }, { threshold: 0.35 });
+    io.observe(tl);
+  }
+
   // ---------------- Pointer spotlight ----------------
   // Small surfaces only: a radial highlight follows the pointer.
   // Pointer positions are read once per event and written in the next frame (no read/write interleaving).
@@ -401,6 +486,8 @@
     clock();
     homeMenu();
     skillsLibrary();
+    certBoard();
+    learningPath();
     spotlight();
   });
 })();

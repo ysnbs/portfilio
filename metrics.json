@@ -1,7 +1,11 @@
 {
   "hit_rate": 1.0,
-  "mean_top_score": 0.6946237202613584,
+  "mean_top_score": 0.6946833922017005,
   "n_questions": 31,
-  "evaluated_at": "2026-12-19T15:20:53.358109+00:00",
-  "commit": "ce2d2d33f108271fc133b33496231a6fb9279557"
+  "faithfulness": 1.0,
+  "faithfulness_score_mean": 5.0,
+  "p95_latency_ms": 10328.339159000023,
+  "faithfulness_evaluated_at": "2026-12-12T19:00:57.712851+00:00",
+  "evaluated_at": "2026-12-19T23:46:24.726578+00:00",
+  "commit": "45b2b6443c7994b7e2939c0c48d499dd2fb6dfcf"
 }

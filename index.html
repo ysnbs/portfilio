@@ -59,7 +59,7 @@
           <p class="hero-role" aria-live="polite"><span class="role-prefix">&gt;</span> <span id="role-text">AI Engineer</span><span class="caret" aria-hidden="true"></span></p>
           <p class="hero-sub" data-bind="headline"></p>
           <div class="hero-actions">
-            <a class="btn btn-primary magnetic" href="#assistant">
+            <a class="btn btn-primary magnetic" href="#assistant" data-open-chat>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
               Ask my RAG assistant
             </a>
@@ -190,7 +190,6 @@
               <div><dt>p95 latency</dt><dd data-metric="p95_latency_ms">n/a</dd></div>
               <div><dt>Eval questions</dt><dd data-metric="n_questions">n/a</dd></div>
             </dl>
-            <p class="quality-foot" id="quality-foot">Scores are published by CI to <code>metrics.json</code> after each evaluation.</p>
             <button class="btn btn-primary magnetic" type="button" data-open-chat>Open the assistant</button>
           </aside>
         </div>

@@ -10,8 +10,7 @@ Open to freelance work, internships, and AI Engineer, Generative AI Engineer and
 
 ## Who is Yassine
 Mohamed Yassine Ben Slama (goes by Yassine) is Software Engineer · Data Analyst · AI, Machine Learning & MLOps Specialist. Based in Tunis, Tunisia. Studies at INSAT (National Institute of Applied Science and Technology).
-I build AI systems that hold up in production: retrieval-augmented assistants, LLM applications, and the MLOps plumbing that keeps them tested, tracked and deployed.
-I trained with NVIDIA's Deep Learning Institute in deep learning and prompt engineering, worked through Azure and MLOps tracks, and back it with solid software engineering: FastAPI backends, real-time systems with Redis and WebSockets, Docker, and CI/CD.
+MLOps, AI, and Software Engineer. I build RAG assistants, LLM apps and ML models, plus the pipelines that test, monitor and retrain them in production. On the software side, I build backends and full-stack apps with FastAPI, .NET, Symfony (PHP) and Express, and I design clean, responsive interfaces with React. My stack includes Python, C#, PHP, MLflow, DVC, Docker, Kubernetes, GitHub Actions and Azure, and I hold NVIDIA, IBM and Azure certifications. I'm open to freelance work, internships and AI, software engineering or MLOps roles.
 
 ## Education
 Where Yassine studies: he is a student at INSAT (National Institute of Applied Science and Technology), an engineering school in Tunis, Tunisia. Alongside his degree he earned certifications from NVIDIA, DataCamp and Udemy.

@@ -208,14 +208,15 @@ body {
 
 /* Entrance: bar draws, title slides, then each row is wiped in by its stripe. */
 html.lu-anim .lu-board:not(.is-play) .lu-row,
+html.lu-anim .lu-board:not(.is-play) .cert,
 html.lu-anim .lu-board:not(.is-play) .lu-title,
 html.lu-anim .lu-board:not(.is-play) .lu-big { opacity: 0; }
 html.lu-anim .lu-board:not(.is-play) .lu-bar { transform: scaleX(0); }
 .lu-board.is-play .lu-bar { animation: lu-bar .6s var(--ease-smooth) both; }
 .lu-board.is-play .lu-title { animation: lu-slide .55s var(--ease-smooth) .08s both; }
 .lu-board.is-play .lu-big { animation: lu-pop .6s var(--ease-smooth) .15s both; }
-.lu-board.is-play .lu-row { animation: lu-row .6s var(--ease-smooth) both; animation-delay: calc(.18s + var(--i) * 60ms); }
-.lu-board.is-play .lu-row::before { animation: lu-wipe .75s cubic-bezier(.65, 0, .35, 1) both; animation-delay: calc(.12s + var(--i) * 60ms); }
+.lu-board.is-play .lu-row, .lu-board.is-play .cert { animation: lu-row .6s var(--ease-smooth) backwards; animation-delay: calc(.18s + var(--i) * 60ms); }
+.lu-board.is-play .lu-row::before, .lu-board.is-play .cert::before { animation: lu-wipe .75s cubic-bezier(.65, 0, .35, 1) backwards; animation-delay: calc(.12s + var(--i) * 60ms); }
 .lu-board.is-out .lu-row, .lu-board.is-out .lu-title, .lu-board.is-out .lu-big {
   opacity: 0; translate: -24px 0; transition: opacity .2s, translate .2s;
 }
@@ -233,6 +234,56 @@ html.lu-anim .lu-board:not(.is-play) .lu-bar { transform: scaleX(0); }
   100% { transform: translateX(115%) skewX(-18deg); }
 }
 
+/* Skill row hover: the row steps forward, a light sweep crosses it, the shirt number lifts
+   and the badge spins a quarter-turn, like a player stepping out of the line. */
+.lu-row { transition: border-color .3s, background-color .3s, translate .35s var(--ease-smooth), box-shadow .35s var(--ease-smooth); }
+.lu-row::after {
+  content: ""; position: absolute; inset: 0 -30%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .16) 50%, transparent 65%);
+  transform: translateX(-100%); transition: transform 0s;
+}
+.lu-row .lu-num, .lu-row .mono, .lu-row .name { transition: translate .35s var(--ease-smooth), scale .35s var(--ease-smooth), rotate .45s var(--ease-smooth), color .3s; }
+.lu-row:hover { translate: 6px 0; box-shadow: -4px 0 0 0 var(--t1), 0 12px 26px -14px var(--t1); }
+.lu-row:hover::after { transform: translateX(100%); transition: transform .7s var(--ease-smooth); }
+.lu-row:hover .lu-num { color: #fff; translate: 0 -2px; scale: 1.2; }
+.lu-row:hover .mono { rotate: 90deg; scale: 1.15; }
+.lu-row:hover .name { translate: 4px 0; }
+
+/* Certificates on a lineup board */
+.cert-lineup { display: grid; gap: 20px; grid-template-columns: minmax(200px, 240px) minmax(0, 1fr); align-items: start; }
+.cert-lineup .cert-filters { display: flex !important; flex-direction: column; gap: 10px !important; }
+.cert-lineup .chip {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 16px !important; border-radius: 14px !important; cursor: pointer;
+  font: 600 .98rem var(--font-display) !important; color: var(--fg-2) !important;
+  background: var(--surface) !important; border: 1px solid var(--line) !important;
+  position: relative; overflow: hidden; isolation: isolate;
+  transition: color .3s, border-color .3s, translate .35s var(--ease-smooth), box-shadow .35s var(--ease-smooth);
+}
+.cert-lineup .chip::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(100deg, var(--t1), var(--t2));
+  transform: translateX(-101%); transition: transform .45s var(--ease-smooth);
+}
+.cert-lineup .chip:hover { color: var(--fg) !important; translate: 4px 0; border-color: color-mix(in srgb, var(--t1) 60%, transparent) !important; }
+.cert-lineup .chip.is-active { color: #fff !important; border-color: transparent !important; translate: 8px 0; box-shadow: 0 14px 30px -14px var(--t1); }
+.cert-lineup .chip.is-active::before { transform: none; }
+.cert-lineup .chip.is-active .lu-tab-count { color: rgba(255, 255, 255, .85); }
+.cert-board { min-height: 0; }
+.cert-board .cert-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.cert-board .cert { overflow: hidden; border-color: color-mix(in srgb, var(--t1) 30%, var(--line)) !important; }
+.cert-board .cert::before {
+  content: ""; position: absolute; inset: 0 -20%; z-index: 3; pointer-events: none;
+  background: linear-gradient(100deg, var(--t1), var(--t2));
+  transform: translateX(-110%) skewX(-18deg);
+}
+@media (max-width: 900px) {
+  .cert-lineup { grid-template-columns: 1fr; }
+  .cert-lineup .cert-filters { flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 4px 2px 8px; }
+  .cert-lineup .chip { width: auto; flex: none; }
+  .cert-lineup .chip:hover, .cert-lineup .chip.is-active { translate: 0 -2px; }
+}
+
 @media (max-width: 900px) {
   .skill-groups.lineup { grid-template-columns: 1fr !important; }
   .lu-tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 4px 2px 8px; }
@@ -248,7 +299,8 @@ html.lu-anim .lu-board:not(.is-play) .lu-bar { transform: scaleX(0); }
 
 @media (prefers-reduced-motion: reduce) {
   .home-tile, .home-tile svg, .pillar, .project, .cert, .contrib, .lu-tab, .lu-tab::before { transition: none !important; }
-  .lu-board .lu-row, .lu-board .lu-row::before, .lu-board .lu-bar, .lu-board .lu-title, .lu-board .lu-big { animation: none !important; }
+  .lu-board .lu-row, .lu-board .lu-row::before, .lu-board .cert, .lu-board .cert::before, .lu-board .lu-bar, .lu-board .lu-title, .lu-board .lu-big { animation: none !important; }
+  .lu-row, .lu-row *, .lu-row::after, .cert-lineup .chip, .cert-lineup .chip::before { transition: none !important; }
 }
 
 /* ---------- Home caption: one-shot fade (opacity + transform only) ---------- */
@@ -328,3 +380,54 @@ html.lu-anim .lu-board:not(.is-play) .lu-bar { transform: scaleX(0); }
 .cert-verify { font-size: .85rem; color: var(--fg-3); text-underline-offset: .2em; }
 .cert-verify:hover { color: #fff; }
 
+
+/* ---------- Learning path: trophy-unlock journey ---------- */
+.timeline { --step: .38s; --total: calc(var(--n, 6) * var(--step)); }
+/* The path scrolls sideways, which also clips vertically; pad it so lifted cards and their
+   glow are not cut at the top or bottom, and pull the margins back so the layout doesn't move. */
+.timeline { padding-block: 14px 26px !important; margin-block: -14px -26px; padding-inline: 4px; }
+.timeline::before, .timeline .tl-progress, .tl-runner { top: 39px !important; }
+.timeline .tl-progress { transform: scaleX(1); } /* static default; animated below */
+.tl-runner {
+  position: absolute; left: 0; right: 0; top: 25px; height: 0; pointer-events: none; z-index: 2;
+  opacity: 0;
+}
+.tl-runner::after {
+  content: ""; position: absolute; right: -9px; top: -8px; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, #7fd3ff 45%, rgba(90, 160, 255, 0) 70%);
+  box-shadow: 0 0 18px 6px rgba(110, 180, 255, .55);
+}
+.timeline li::after { /* trophy ring burst around each milestone dot */
+  content: ""; position: absolute; top: 18px; left: var(--s-4, 16px); width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid #7fd3ff; pointer-events: none; opacity: 0;
+}
+.timeline li { transition: translate .35s var(--ease-smooth), border-color .3s, box-shadow .35s var(--ease-smooth); }
+.timeline li::before { transition: scale .35s var(--ease-smooth), box-shadow .35s; }
+.timeline li:hover { translate: 0 -4px; border-color: rgba(127, 211, 255, .45) !important; box-shadow: 0 16px 34px -18px rgba(80, 160, 255, .8); }
+.timeline li:hover::before { scale: 1.3; box-shadow: 0 0 0 6px rgba(127, 211, 255, .18), 0 0 18px rgba(127, 211, 255, .6); }
+
+html.tl-anim .timeline:not(.is-play) .tl-progress { transform: scaleX(0); }
+html.tl-anim .timeline:not(.is-play) li { opacity: 0; }
+.timeline.is-play:not(.is-static) .tl-progress { animation: tl-line var(--total) linear both; }
+.timeline.is-play:not(.is-static) .tl-runner { animation: tl-run var(--total) linear both; }
+.timeline.is-play:not(.is-static) li { animation: tl-card .7s var(--ease-smooth) backwards; animation-delay: calc(var(--i) * var(--step) + .1s); }
+.timeline.is-play:not(.is-static) li::before { animation: tl-pop .55s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: calc(var(--i) * var(--step)); }
+.timeline.is-play:not(.is-static) li::after { animation: tl-ring .8s ease-out both; animation-delay: calc(var(--i) * var(--step)); }
+.timeline.is-play:not(.is-static) li:last-child::after {
+  animation: tl-ring .8s ease-out calc(var(--i) * var(--step)) both, tl-pulse 2.2s ease-out calc(var(--total) + .6s) infinite;
+}
+@keyframes tl-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes tl-run {
+  0% { opacity: 0; transform: translateX(-100%); }
+  6% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(0); }
+}
+@keyframes tl-pop { 0% { scale: 0; } 60% { scale: 1.45; } 100% { scale: 1; } }
+@keyframes tl-ring { 0% { opacity: .9; scale: 1; } 100% { opacity: 0; scale: 3.2; } }
+@keyframes tl-pulse { 0% { opacity: .7; scale: 1; } 70%, 100% { opacity: 0; scale: 2.6; } }
+@keyframes tl-card { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .timeline li, .timeline li::before { transition: none; }
+  .tl-runner { display: none; }
+}

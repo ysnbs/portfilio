@@ -133,11 +133,10 @@
       };
       document.querySelectorAll("[data-metric]").forEach((el) => {
         const k = el.dataset.metric;
-        if (m[k] != null) el.textContent = fmt[k] ? fmt[k](m[k]) : m[k];
+        const v = m[k];
+        // Only real numbers: a missing or NaN score keeps the "n/a" placeholder.
+        if (typeof v === "number" && Number.isFinite(v)) el.textContent = fmt[k] ? fmt[k](v) : String(v);
       });
-      if (m.evaluated_at) {
-        $("#quality-foot").innerHTML = `Last evaluated ${esc(new Date(m.evaluated_at).toLocaleDateString(undefined, { dateStyle: "medium" }))} on commit <code>${esc((m.commit || "").slice(0, 7))}</code>, logged to MLflow by CI.`;
-      }
     } catch { /* metrics are optional */ }
   }
 
@@ -222,7 +221,6 @@
       const f = b.dataset.filter;
       const cards = document.querySelectorAll(".cert");
       cards.forEach((c) => c.classList.toggle("is-hidden", f !== "all" && c.dataset.pillar !== f));
-      if (window.gsap && !reduce) gsap.fromTo(".cert:not(.is-hidden)", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.04, ease: "expo.out" });
     }));
   }
 
@@ -260,6 +258,20 @@
     // Buddy floats gently
     gsap.to(".buddy", { y: -10, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 2 });
 
+    // Scroll trigger positions are measured once. When the page height changes later (skills tab,
+    // certificate filter, fonts), re-measure, or triggers near the bottom can end up past the end
+    // of the page and never fire (this left the contact heading invisible).
+    if ("ResizeObserver" in window) {
+      let lastH = document.body.scrollHeight, t = 0;
+      new ResizeObserver(() => {
+        const h = document.body.scrollHeight;
+        if (h === lastH) return;
+        lastH = h;
+        clearTimeout(t);
+        t = setTimeout(() => ScrollTrigger.refresh(), 120);
+      }).observe(document.body);
+    }
+
     // Reveals
     // Only hide what's below the fold, so nothing is ever invisible without a reason
     const below = gsap.utils.toArray(".reveal").filter((el) => el.getBoundingClientRect().top > innerHeight);
@@ -281,22 +293,9 @@
         onUpdate: () => { el.innerHTML = Math.round(o.v) + small; } });
     });
 
-    // Certificates
-    // IntersectionObserver uses each card's real position, so cards always appear even if the
-    // layout above changes after load (a stale ScrollTrigger left them invisible until a filter click).
-    const certs = gsap.utils.toArray(".cert");
-    gsap.set(certs, { opacity: 0, y: 30 });
-    const certIO = new IntersectionObserver((entries) => {
-      const shown = entries.filter((e) => e.isIntersecting).map((e) => e.target);
-      if (!shown.length) return;
-      shown.forEach((el) => certIO.unobserve(el));
-      gsap.to(shown, { opacity: 1, y: 0, duration: 0.9, stagger: 0.05, ease: "expo.out" });
-    }, { rootMargin: "0px 0px -8% 0px" });
-    certs.forEach((el) => certIO.observe(el));
+    // Certificates animate as a lineup board in js/console.js (certBoard).
 
-    // Timeline progress draws with scroll
-    gsap.to(".tl-progress", { scaleX: 1, ease: "none", scrollTrigger: { trigger: ".timeline", start: "top 85%", end: "bottom 55%", scrub: 0.6 } });
-    gsap.from(".timeline li", { scrollTrigger: { trigger: ".timeline", start: "top 85%" }, opacity: 0, y: 20, duration: 0.8, stagger: 0.1, ease: "expo.out" });
+    // Learning path animates as a trophy-unlock journey in js/console.js (learningPath).
 
     // RAG pipeline lights up step by step while in view
     const nodes = gsap.utils.toArray(".p-node");

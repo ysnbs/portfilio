@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import math
 import os
 import re
 import statistics
@@ -89,6 +90,27 @@ def git_commit() -> str:
         return os.getenv("GITHUB_SHA", "local")
 
 
+JUDGED_KEYS = ("faithfulness", "faithfulness_score_mean", "p95_latency_ms")
+
+
+def carry_over(metrics: dict, path: Path) -> None:
+    """Keep the last judged scores when this run could not judge (no key, rate limit, ...).
+
+    Without this, a skipped judge overwrote metrics.json without faithfulness and the site
+    showed an empty score. The carried values keep the date they were measured on.
+    """
+    try:
+        prev = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return
+    kept = {k: prev[k] for k in JUDGED_KEYS if isinstance(prev.get(k), (int, float)) and math.isfinite(prev[k])}
+    if not kept:
+        return
+    metrics.update(kept)
+    metrics["faithfulness_evaluated_at"] = prev.get("faithfulness_evaluated_at") or prev.get("evaluated_at")
+    print(f"faithfulness carried over from {metrics['faithfulness_evaluated_at']}")
+
+
 async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--judge", action="store_true", help="generate answers and grade faithfulness")
@@ -150,6 +172,10 @@ async def main() -> int:
             metrics["faithfulness"] = sum(x >= PASS_SCORE for x in scores) / len(scores)
             metrics["faithfulness_score_mean"] = statistics.fmean(scores)
             metrics["p95_latency_ms"] = sorted(latencies)[int(0.95 * (len(latencies) - 1))]
+            metrics["faithfulness_evaluated_at"] = datetime.now(UTC).isoformat()
+
+    if "faithfulness" not in metrics:
+        carry_over(metrics, args.out)
 
     print(json.dumps(metrics, indent=2))
 
@@ -164,7 +190,8 @@ async def main() -> int:
                 "top_k": s.top_k, "min_score": s.min_score, "judge_model": jmodel if do_judge else "none",
                 "n_chunks": len(index.chunks),
             })
-            mlflow.log_metrics({k: float(v) for k, v in metrics.items()})
+            numeric = {k: float(v) for k, v in metrics.items() if type(v) in (int, float)}
+            mlflow.log_metrics(numeric)
             mlflow.log_dict([{k: v for k, v in r.items() if k != "hits"} for r in rows], "eval_results.json")
     except ImportError:
         print("mlflow not installed; skipping tracking")
