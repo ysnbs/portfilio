@@ -275,7 +275,8 @@
   const mono = (name) => {
     const words = name.replace(/[^A-Za-z0-9+#/ ]/g, " ").split(/[\s/]+/).filter(Boolean);
     if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();
-    return name.length <= 3 ? name : name.slice(0, 2);
+    const bare = name.replace(/^\./, "");   // ".NET" -> "NET"
+    return bare.length <= 3 ? bare : bare.slice(0, 2);
   };
   const GROUP_ICONS = {
     "generative ai": '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="currentColor"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor"/>',

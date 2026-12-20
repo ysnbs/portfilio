@@ -84,7 +84,7 @@ window.PORTFOLIO = {
     { group: "AI / ML", items: ["PyTorch", "Deep learning", "scikit-learn", "OpenCV", "XGBoost", "LightGBM", "YOLO", "Feature selection", "Predictive maintenance"] },
     { group: "MLOps & Cloud", items: ["MLflow", "DVC", "Optuna", "Docker", "GitHub Actions", "CI/CD", "Prometheus", "Grafana", "Evidently", "Kubernetes", "Trivy", "AWS S3", "Azure", "Azure ML", "Container Apps", "Bicep"] },
     { group: "Data", items: ["Python", "Pandas", "NumPy", "SQL", "Power BI", "DAX", "Power Query", "Matplotlib", "Seaborn", "Statistics"] },
-    { group: "Software", items: ["FastAPI", "WebSockets", "PostgreSQL", "Redis", "C++", "Java", "PHP", "Symfony", "JavaScript", "React", "Express", "Supabase"] }
+    { group: "Software", items: ["FastAPI", "C#", ".NET", "WebSockets", "PostgreSQL", "Redis", "C++", "Java", "PHP", "Symfony", "JavaScript", "React", "Express", "Supabase"] }
   ],
 
   projects: [

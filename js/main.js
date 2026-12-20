@@ -278,7 +278,9 @@
     gsap.set(below, { opacity: 0, y: 24 });
     ScrollTrigger.batch(below, {
       start: "top 88%",
-      onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: "expo.out" })
+      // A jump (nav link, fast scroll) can release many elements at once: cap the whole stagger
+      // at 0.4s so the last one (e.g. the contact line) does not wait seconds to appear.
+      onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1, stagger: els.length > 5 ? { amount: 0.4 } : 0.08, ease: "expo.out" })
     });
 
     // Pillars rise in sequence and counters run
