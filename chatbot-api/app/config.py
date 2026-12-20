@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     groq_api_key: str | None = None
     groq_model: str = "openai/gpt-oss-120b"
     groq_effort: Literal["low", "medium", "high"] = "low"
+    # Free tier: each model has its own daily request quota (100/day). When the main model is
+    # rate-limited, the live chat answers with the next model instead of showing an error.
+    groq_fallback_models: list[str] = ["qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
 
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     # On Vercel (VERCEL=1) only /tmp is writable, so the model cache and Chroma index live there.

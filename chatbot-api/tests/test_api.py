@@ -189,6 +189,45 @@ def test_groq_answerer_streams_text():
     assert fake.kwargs["messages"][0]["role"] == "system"
 
 
+def test_groq_falls_back_when_model_is_rate_limited():
+    import asyncio
+    from types import SimpleNamespace as NS
+
+    import httpx
+    import openai
+
+    from app.llm import GroqAnswerer
+
+    class FakeCompletions:
+        def __init__(self):
+            self.models = []
+
+        async def create(self, **kwargs):
+            self.models.append(kwargs["model"])
+            if kwargs["model"] == "main":  # daily quota used up
+                resp = httpx.Response(429, request=httpx.Request("POST", "https://api.groq.com"))
+                raise openai.RateLimitError("rate limited", response=resp, body=None)
+
+            async def gen():
+                yield NS(choices=[NS(delta=NS(content="From backup."), finish_reason="stop")])
+
+            return gen()
+
+    answerer = GroqAnswerer("gsk_test", "main", "low", 256, fallbacks=("backup",))
+    fake = FakeCompletions()
+    answerer.client = NS(chat=NS(completions=fake))
+    hits = [VectorIndex([Chunk("a", "A", "azure")], HashEmbedder(), collection="test-fallback").search("azure")[0]]
+
+    assert asyncio.run(answerer.complete("Azure?", hits)) == "From backup."
+    assert fake.models == ["main", "backup"]
+
+    # Without fallbacks (the eval), the rate limit is raised as before.
+    solo = GroqAnswerer("gsk_test", "main", "low", 256)
+    solo.client = NS(chat=NS(completions=FakeCompletions()))
+    with pytest.raises(openai.RateLimitError):
+        asyncio.run(solo.complete("Azure?", hits))
+
+
 def test_dependencies_in_sync():
     """Vercel installs from pyproject.toml, Docker/CI from requirements.txt: both must list the same deps."""
     import tomllib

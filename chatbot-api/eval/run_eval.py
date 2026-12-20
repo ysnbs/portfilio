@@ -146,7 +146,7 @@ async def main() -> int:
     do_judge = args.judge and has_llm_key(s)
     jmodel = judge_model(s)
     if do_judge:
-        answerer = make_answerer(s)
+        answerer = make_answerer(s, fallbacks=False)  # measure the main model; keep backups for visitors
         scores, latencies = [], []
         try:
             for r in rows:

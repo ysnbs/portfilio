@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import AsyncIterator
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import openai
 
@@ -18,6 +19,7 @@ if TYPE_CHECKING:
     from .config import Settings
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+log = logging.getLogger("rag.llm")
 
 # Provider errors, so callers can handle both SDKs the same way.
 RATE_LIMIT_ERRORS: tuple[type[Exception], ...] = (openai.RateLimitError,)
@@ -100,9 +102,12 @@ class ClaudeAnswerer:
 class GroqAnswerer:
     """Free-tier alternative: Groq's OpenAI-compatible Chat Completions API."""
 
-    def __init__(self, api_key: str | None, model: str, effort: str, max_tokens: int) -> None:
+    def __init__(
+        self, api_key: str | None, model: str, effort: str, max_tokens: int, fallbacks: tuple[str, ...] = ()
+    ) -> None:
         self.client = openai.AsyncOpenAI(api_key=api_key, base_url=GROQ_BASE_URL)
         self.model = model
+        self.fallbacks = tuple(fallbacks)
         self.effort = effort
         self.max_tokens = max_tokens
 
@@ -110,16 +115,32 @@ class GroqAnswerer:
         # gpt-oss models reason before answering; low effort keeps answers fast and short.
         return {"reasoning_effort": self.effort} if model.startswith("openai/gpt-oss") else {}
 
+    async def _open_stream(self, messages: list[Any]) -> Any:
+        """Start a streamed completion, moving to the next model when one is rate-limited.
+
+        Groq rejects a rate-limited request before any token is sent, so switching is invisible.
+        """
+
+        async def create(model: str) -> Any:
+            return await self.client.chat.completions.create(
+                model=model,
+                messages=messages,
+                max_completion_tokens=self.max_tokens,
+                stream=True,
+                **self._extra(model),
+            )
+
+        for current, nxt in zip((self.model, *self.fallbacks), self.fallbacks, strict=False):  # pairs (model, next)
+            try:
+                return await create(current)
+            except openai.RateLimitError:
+                log.warning("rate_limited model=%s, falling back to %s", current, nxt)
+        return await create(self.fallbacks[-1] if self.fallbacks else self.model)
+
     async def stream(self, question: str, hits: list[Hit], history: list[dict]) -> AsyncIterator[str]:
         prompt = f"{build_context(hits)}\n\nVisitor question: {question}"
         messages = [{"role": "system", "content": SYSTEM_PROMPT}, *history[-6:], {"role": "user", "content": prompt}]
-        stream = await self.client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            max_completion_tokens=self.max_tokens,
-            stream=True,
-            **self._extra(self.model),
-        )
+        stream = await self._open_stream(messages)
         finish = None
         async for chunk in stream:
             if not chunk.choices:
@@ -161,10 +182,15 @@ def has_llm_key(settings: Settings) -> bool:
     return bool(settings.anthropic_api_key)
 
 
-def make_answerer(settings: Settings) -> ClaudeAnswerer | GroqAnswerer:
+def make_answerer(settings: Settings, fallbacks: bool = True) -> ClaudeAnswerer | GroqAnswerer:
+    """fallbacks=False (used by the eval) sticks to the main model, so tests never spend the backups' quota."""
     if resolve_provider(settings) == "groq":
         return GroqAnswerer(
-            settings.groq_api_key, settings.groq_model, settings.groq_effort, settings.max_answer_tokens
+            settings.groq_api_key,
+            settings.groq_model,
+            settings.groq_effort,
+            settings.max_answer_tokens,
+            tuple(settings.groq_fallback_models) if fallbacks else (),
         )
     return ClaudeAnswerer(
         settings.anthropic_api_key, settings.claude_model, settings.claude_effort, settings.max_answer_tokens

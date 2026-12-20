@@ -101,7 +101,9 @@
       else answerLocal(q, bubble);
     } catch (err) {
       console.warn("Chat error, using local fallback:", err);
-      setStatus(false);
+      // The server answered but could not (e.g. AI quota busy): it is still online, so only a
+      // network failure switches the status to offline.
+      if (!err.fromServer) setStatus(false);
       answerLocal(q, bubble);
     } finally {
       busy = false; sendBtn.disabled = false;
@@ -141,7 +143,7 @@
           bubble.textContent = text;
           log.scrollTop = log.scrollHeight;
         } else if (ev === "error") {
-          throw new Error(JSON.parse(data));
+          throw Object.assign(new Error(JSON.parse(data)), { fromServer: true });
         }
       }
     }
