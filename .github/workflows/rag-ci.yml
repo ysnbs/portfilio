@@ -7,6 +7,10 @@ on:
   pull_request:
     paths: ["chatbot-api/**", "js/data.js"]
   workflow_dispatch:
+  # Re-evaluate the assistant automatically every day, so the published scores stay fresh even
+  # when no push touched the chatbot (and recover after a day where the Groq quota ran out).
+  schedule:
+    - cron: "30 4 * * *"
 
 permissions:
   contents: write   # to commit metrics.json
@@ -61,6 +65,10 @@ jobs:
           JUDGE=""
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             echo "::notice::Pull request: faithfulness judge skipped (secrets are not shared with PRs)"
+          elif [ "${{ github.repository }}" != "ysnbs/ysnbs.github.io" ]; then
+            # The same Groq key serves the live chatbot (100 requests/day per model on the free tier):
+            # judge only in the repo that publishes the site, so a push does not spend the quota twice.
+            echo "::notice::Faithfulness judge runs only in ysnbs/ysnbs.github.io (shared Groq quota)"
           elif [ -n "$GROQ_API_KEY" ] || [ -n "$ANTHROPIC_API_KEY" ]; then
             JUDGE="--judge"
             echo "::notice::LLM key found (GROQ_API_KEY length ${#GROQ_API_KEY}): running the faithfulness judge"
