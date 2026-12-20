@@ -405,6 +405,9 @@ html { scrollbar-color: var(--line-strong) var(--bg); scrollbar-width: thin; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--fg-3); }
 .chat-status.is-online .status-dot { background: var(--nvidia); }
 .chat-status.is-offline .status-dot { background: var(--data); }
+.chat-status.is-waking .status-dot { background: #f5c451; animation: status-wake 1s ease-in-out infinite; }
+@keyframes status-wake { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .chat-status.is-waking .status-dot { animation: none; } }
 .chat-close { width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; display: grid; place-items: center; color: var(--fg-2); }
 .chat-close:hover { background: var(--surface); color: var(--fg); }
 .chat-close svg { width: 20px; height: 20px; }

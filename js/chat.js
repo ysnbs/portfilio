@@ -9,16 +9,30 @@
 
   function apiBase() { return (D().chatApi || "").replace(/\/$/, ""); }
 
-  async function checkHealth() {
-    if (!apiBase()) return setStatus(false);
-    try {
-      const r = await fetch(apiBase() + "/health", { signal: AbortSignal.timeout(6000) });
-      setStatus(r.ok);
-    } catch { setStatus(false); }
+  // The API sleeps when idle (serverless cold start: loads the embedding model and builds the index),
+  // so the first request can take 10-20 s. One shared wake-up request starts on page load; the chat
+  // waits on it instead of giving up early, and retries once before falling back to local answers.
+  let waking = null;
+  function checkHealth() {
+    if (!apiBase()) { setStatus(false); return Promise.resolve(); }
+    if (waking) return waking;
+    const ping = () => fetch(apiBase() + "/health", { signal: AbortSignal.timeout(25000) }).then((r) => r.ok, () => false);
+    if (online !== true) setWaking();
+    waking = ping()
+      .then((ok) => ok || ping())
+      .then((ok) => { setStatus(ok); waking = null; });
+    return waking;
+  }
+
+  function setWaking() {
+    statusEl.classList.remove("is-online", "is-offline");
+    statusEl.classList.add("is-waking");
+    statusEl.lastElementChild.textContent = "Waking up the assistant… (first load takes a few seconds)";
   }
 
   function setStatus(ok) {
     online = ok;
+    statusEl.classList.remove("is-waking");
     statusEl.classList.toggle("is-online", ok);
     statusEl.classList.toggle("is-offline", !ok);
     statusEl.lastElementChild.textContent = ok
@@ -35,7 +49,7 @@
     if (!log.children.length) {
       addMsg("bot", `Hi! I'm Yassine's assistant. I answer from his projects, certifications and experience, and I'll show you the sources I used. What would you like to know?`);
     }
-    if (online === null) checkHealth();
+    if (online !== true) checkHealth();   // offline earlier? the API may be awake now
     setTimeout(() => input.focus(), 50);
   }
 
@@ -82,7 +96,7 @@
     const bubble = typing();
     window.Buddy && Buddy.talk(true);
     try {
-      if (online === null) await checkHealth();
+      if (online === null || waking) await checkHealth();
       if (online) await streamRemote(q, bubble);
       else answerLocal(q, bubble);
     } catch (err) {
@@ -188,6 +202,10 @@
     document.getElementById("chat-suggest").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (b) { open(); ask(b.textContent); }
     });
+
+    // Wake the API as soon as the page is idle, so it is usually ready before the chat is opened.
+    const warm = () => checkHealth();
+    "requestIdleCallback" in window ? requestIdleCallback(warm, { timeout: 2000 }) : setTimeout(warm, 800);
   });
 
   window.Chat = { open, close, ask };
