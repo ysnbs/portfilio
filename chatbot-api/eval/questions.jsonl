@@ -29,3 +29,6 @@
 {"q": "What is his herd management app?", "expect": ["projects#herd-management-saas"]}
 {"q": "Tell me about his diabetes prediction project", "expect": ["projects#diabetes-risk-prediction-self-retraining-mlops"]}
 {"q": "Has he built automatic retraining triggered by data drift?", "expect": ["projects#diabetes-risk-prediction-self-retraining-mlops"]}
+{"q": "Tell me about Study Coach, his MCP server", "expect": ["projects#study-coach-mcp-server-for-exam-preparation"]}
+{"q": "Tell me about MindPing", "expect": ["projects#mindping-ai-quiz-notifications"]}
+{"q": "Tell me about Cross-Browser Tab Sound", "expect": ["projects#cross-browser-tab-sound"]}

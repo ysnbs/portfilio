@@ -80,11 +80,11 @@ window.PORTFOLIO = {
   ],
 
   skills: [
-    { group: "Generative AI", items: ["LLMs", "RAG", "Prompt engineering", "LangChain", "Groq API", "Claude API", "ChromaDB", "Embeddings", "Vector search", "Agents & tool use"] },
+    { group: "Generative AI", items: ["LLMs", "RAG", "Prompt engineering", "LangChain", "Groq API", "Claude API", "ChromaDB", "Embeddings", "Vector search", "Agents & tool use", "MCP"] },
     { group: "AI / ML", items: ["PyTorch", "Deep learning", "scikit-learn", "OpenCV", "XGBoost", "LightGBM", "YOLO", "Feature selection", "Predictive maintenance"] },
     { group: "MLOps & Cloud", items: ["MLflow", "DVC", "Optuna", "Docker", "GitHub Actions", "CI/CD", "Prometheus", "Grafana", "Evidently", "Kubernetes", "Trivy", "AWS S3", "Azure", "Azure ML", "Container Apps", "Bicep"] },
     { group: "Data", items: ["Python", "Pandas", "NumPy", "SQL", "Power BI", "DAX", "Power Query", "Matplotlib", "Seaborn", "Statistics"] },
-    { group: "Software", items: ["FastAPI", "C#", ".NET", "WebSockets", "PostgreSQL", "Redis", "C++", "Java", "PHP", "Symfony", "JavaScript", "React", "Express", "Supabase"] }
+    { group: "Software", items: ["FastAPI", "C#", ".NET", "WebSockets", "PostgreSQL", "Redis", "C++", "Java", "PHP", "Symfony", "JavaScript", "React", "Express", "Supabase", "Electron"] }
   ],
 
   projects: [
@@ -95,6 +95,27 @@ window.PORTFOLIO = {
       summary: "The assistant on this page. FastAPI streams answers from Groq (gpt-oss-120b), grounded on a ChromaDB vector index of my work, with sources shown. Every push runs lint, tests and a retrieval and faithfulness evaluation logged to MLflow. It runs on Vercel and is ready to deploy on Azure Container Apps (Docker image + Bicep).",
       tags: ["RAG", "FastAPI", "Groq", "ChromaDB", "fastembed", "MLflow", "GitHub Actions", "Vercel", "Azure"],
       repo: "https://github.com/ysnbs/ysnbs.github.io/tree/main/chatbot-api"
+    },
+    {
+      name: "Study Coach: MCP Server for Exam Preparation",
+      featured: true,
+      summary: "An MCP server that turns Claude into a personal exam coach: placement quiz, three lessons matched to the student's level with real YouTube videos, 30-question tests graded by plain Python (not the AI), and step locks the AI cannot skip. Reads PDF and Word courses with OCR for scans, and runs locally over stdio or online on Fly.io behind a GitHub OAuth 2.1 login, with 70 pytest tests.",
+      tags: ["MCP", "Python", "OAuth 2.1", "Docker", "Fly.io", "pytest"],
+      repo: "https://github.com/ysnbs/MCP_Study"
+    },
+    {
+      name: "MindPing: AI Quiz Notifications",
+      featured: false,
+      summary: "A tray desktop app against brain rot: pick a topic, Groq writes a multiple-choice course sized to it, and questions arrive one at a time as native notifications on the rhythm you choose. Electron with sandboxed pages and an encrypted API key; GitHub Actions builds auto-updating Windows, macOS and Linux installers.",
+      tags: ["Electron", "JavaScript", "Groq API", "LLMs", "GitHub Actions"],
+      repo: "https://github.com/ysnbs/MindPing"
+    },
+    {
+      name: "Cross-Browser Tab Sound",
+      featured: false,
+      summary: "A Manifest V3 extension for Chrome, Edge and Brave plus a local Node.js WebSocket hub, so only one tab plays sound at a time across all browsers, by priority and fallback rules you set. A pure decide function picks the tab that plays, tested with node:test.",
+      tags: ["JavaScript", "Chrome Extension", "Node.js", "WebSockets"],
+      repo: "https://github.com/ysnbs/cross_browser_tab_sound"
     },
     {
       name: "FireGuard: MLOps Fire & Smoke Detection",
@@ -119,7 +140,7 @@ window.PORTFOLIO = {
     },
     {
       name: "Real-Time Chat Backend",
-      featured: true,
+      featured: false,
       summary: "Messaging backend with REST and WebSockets. Redis Pub/Sub syncs several FastAPI instances, PostgreSQL stores everything, and each service ships as its own Docker Compose stack so they can run on separate machines.",
       tags: ["FastAPI", "WebSockets", "Redis Pub/Sub", "PostgreSQL", "Docker"],
       repo: "https://github.com/ysnbs/chatapp"
